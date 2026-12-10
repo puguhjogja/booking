@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Publisher</title>
+    <!-- Muat Supabase JS SDK dari CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Kirim ke Media Sosial</h1>
+
+    <textarea id="post-content" placeholder="Tulis konten Anda di sini..." rows="4" cols="50"></textarea>
+    <br><br>
+
+    <label><input type="checkbox" class="platform-checkbox" value="facebook"> Facebook</label>
+    <label><input type="checkbox" class="platform-checkbox" value="instagram"> Instagram</label>
+    <label><input type="checkbox" class="platform-checkbox" value="tiktok"> TikTok</label>
+    <label><input type="checkbox" class="platform-checkbox" value="whatsapp"> WhatsApp</label>
+    <br><br>
+
+    <button id="publish-btn">Publish</button>
+    <div id="status-area" style="margin-top: 20px; white-space: pre-wrap;"></div>
+
+    <!-- Muat konfigurasi publik terlebih dahulu -->
+    <script src="config.js"></script>
+    <script>
+        // Inisialisasi klien Supabase menggunakan konfigurasi publik
+        const supabaseClient = supabase.createClient(
+            window.APP_CONFIG.SUPABASE_URL,
+            window.APP_CONFIG.SUPABASE_ANON_KEY
+        );
+
+        const publishBtn = document.getElementById('publish-btn');
+        const statusArea = document.getElementById('status-area');
+
+        publishBtn.addEventListener('click', async () => {
+            const content = document.getElementById('post-content').value;
+            const selectedPlatforms = Array.from(document.querySelectorAll('.platform-checkbox:checked'))
+                                           .map(cb => cb.value);
+
+            if (!content || selectedPlatforms.length === 0) {
+                statusArea.textContent = 'Harap isi konten dan pilih setidaknya satu platform.';
+                return;
+            }
+
+            statusArea.textContent = 'Mengirim...';
+
+            // Panggil Edge Function untuk setiap platform secara paralel
+            const publishPromises = selectedPlatforms.map(platform => {
+                // Asumsi nama function adalah `publish-${platform}`
+                return supabaseClient.functions.invoke(`publish-${platform}`, {
+                    body: { content: content },
+                });
+            });
+
+            try {
+                const results = await Promise.all(publishPromises);
+                statusArea.textContent = 'Hasil Publikasi:\n' + JSON.stringify(results, null, 2);
+            } catch (error) {
+                statusArea.textContent = 'Terjadi kesalahan saat menghubungi server: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
