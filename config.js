@@ -1,9 +1,7 @@
 // config.js
-// Konfigurasi publik untuk frontend
-const CONFIG = {
-  SUPABASE_URL: 'https://deaudlnrvzsvdescmurm.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_1HjQl2aFsdTEGiqSODhc5A_f2kSy-_e', // Kunci ini aman untuk publik
-};
+// Ganti dengan URL dan Anon Key dari project Supabase Anda (Settings -> API)
+const SUPABASE_URL = "https://rbgacmoasekoiqbzlfwr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_H6rc9It9C5gqeSAocJdKug_k0izZv5X";
 
-// Ekspos ke window agar bisa diakses dari index.html
-window.APP_CONFIG = CONFIG;
+// Inisialisasi Supabase Client
+const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
