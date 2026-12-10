@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pesan Kamar Langsung</title>
+<link rel="stylesheet" href="css/style.css">
+<style>.wrap{max-width:720px;margin:24px auto;padding:0 14px}.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" style="margin-bottom:16px">
+    <div class="brand" style="padding-bottom:10px"><div class="logo">F</div><div><b id="hn">Hotel</b><small>BOOKING LANGSUNG · TANPA KOMISI OTA</small></div></div>
+    <form id="search" class="form">
+      <div><label>Check-in</label><input type="date" name="ci" required></div>
+      <div><label>Check-out</label><input type="date" name="co" required></div>
+      <div class="full"><button class="btn" type="submit">Cek ketersediaan</button></div>
+    </form>
+  </div>
+  <div id="results" class="list"></div>
+</div>
+<div id="modal-root"></div><div id="toast"></div>
+<script type="module">
+import { DB, today, addDays, nightsBetween } from './js/db.js';
+import { CONFIG } from './js/config.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const toast = (m, bad) => { const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = m; $('#toast').append(t); setTimeout(() => t.remove(), 4000); };
+$('#hn').textContent = CONFIG.HOTEL_NAME;
+await DB.init();
+const f = $('#search');
+f.ci.value = today(); f.co.value = addDays(today(), 1); f.ci.min = today();
+let types = [], plan = null, rates = [], q = {};
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const ci = f.ci.value, co = f.co.value;
+  if (co <= ci) return toast('Check-out harus setelah check-in.', true);
+  [types, rates] = await Promise.all([DB.list('room_types'), DB.list('rates')]);
+  plan = (await DB.list('rate_plans'))[0];
+  const n = nightsBetween(ci, co); q = { ci, co, n };
+  const out = [];
+  for (const t of types.sort((a, b) => a.base_price - b.base_price)) {
+    const av = await DB.availability(t.id, ci, co);
+    const left = Math.min(...av.map(x => x.available));
+    let total = 0;
+    for (let d = ci; d < co; d = addDays(d, 1)) {
+      const r = rates.find(x => x.room_type_id === t.id && x.rate_plan_id === plan?.id && x.date === d);
+      total += r ? Number(r.price) : Number(t.base_price) + Number(plan?.addon_price || 0);
+    }
+    out.push({ t, left, total });
+  }
+  $('#results').innerHTML = out.map(({ t, left, total }) => `<div class="card opt"><div><b>${esc(t.name)}</b><br><small class="muted">Maks. ${t.capacity} tamu · ${left > 0 ? `sisa ${left} kamar` : 'penuh'}</small></div>
+    <div style="text-align:right"><b>${rp(total)}</b><br><small class="muted">${n} malam</small><br>
+    <button class="btn sm" ${left > 0 ? '' : 'disabled'} data-t="${t.id}" data-total="${total}" style="margin-top:6px">Pesan</button></div></div>`).join('');
+});
+
+$('#results').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  const t = types.find(x => x.id === b.dataset.t), total = +b.dataset.total;
+  $('#modal-root').innerHTML = `<div class="modal-bg"><div class="modal"><h3>Pesan ${esc(t.name)}<button class="x" id="cx">✕</button></h3>
+  <p class="muted">${q.ci} → ${q.co} · ${rp(total)}</p>
+  <form id="bf" class="form"><div class="full"><label>Nama lengkap</label><input name="name" required></div><div><label>Telepon / WhatsApp</label><input name="phone" required></div><div><label>Email</label><input name="email" type="email" required></div>
+  <div class="full actions"><button class="btn" type="submit">Konfirmasi pesanan</button></div></form></div></div>`;
+  $('#cx').onclick = () => $('#modal-root').innerHTML = '';
+  $('#bf').onsubmit = async ev => {
+    ev.preventDefault(); const v = Object.fromEntries(new FormData(ev.target));
+    try {
+      const r = await DB.book({ room_type_id: t.id, check_in: q.ci, check_out: q.co, name: v.name, phone: v.phone, email: v.email, rate_plan_id: plan?.id, total });
+      $('#modal-root').innerHTML = '';
+      $('#results').innerHTML = `<div class="card"><h3>Pesanan diterima ✔</h3><p>Kode booking Anda: <b style="font-size:20px">${esc(r.code)}</b></p><p class="muted">Kami akan menghubungi ${esc(v.phone)} untuk konfirmasi pembayaran.</p></div>`;
+    } catch (err) { toast(err.message, true); f.requestSubmit(); }
+  };
+});
+</script>
+</body>
+</html>
