@@ -20,9 +20,10 @@
   <div id="results" class="list"></div>
 </div>
 <div id="modal-root"></div><div id="toast"></div>
-<script type="module">
-import { DB, today, addDays, nightsBetween } from './js/db.js';
-import { CONFIG } from './js/config.js';
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script>
+(async () => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -73,6 +74,7 @@ $('#results').addEventListener('click', e => {
     } catch (err) { toast(err.message, true); f.requestSubmit(); }
   };
 });
+})();
 </script>
 </body>
 </html>
