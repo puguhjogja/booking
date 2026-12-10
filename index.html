@@ -22,7 +22,7 @@
             justify-content: center;
             font-family: 'Inter', sans-serif;
             margin: 0;
-            padding: 1rem;
+            padding: 0;
         }
 
         /* Glassmorphism Effects */
@@ -45,38 +45,111 @@
             transform: translateY(-2px);
         }
 
-        /* Utilities */
+        /* Scrollbar Hiding for Clean Look */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Charts Fixed Height Fix */
+        /* Chart Fixed Height */
         .chart-container {
             position: relative;
-            height: 260px;
+            height: 280px;
             width: 100%;
         }
 
+        /* Animations */
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
 
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .app-container { flex-direction: column; height: 100dvh !important; border-radius: 0 !important; padding-bottom: 0;}
-            .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 1rem; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.4); }
-            .sidebar-logo { display: none; }
-            .nav-item span { display: none; }
-            .nav-item { padding: 0.75rem; justify-content: center; }
-            .main-content { padding: 1rem !important; }
+        /* =========================================
+           RESPONSIVE LAYOUT FIXES (PENTING)
+           ========================================= */
+        
+        /* Mobile Default */
+        .app-container {
+            width: 100%;
+            height: 100dvh; /* Dynamic Viewport Height untuk Mobile */
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 100%;
+            flex-direction: row;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.75rem 1rem;
+            border-right: none;
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            background: rgba(255, 255, 255, 0.5);
+            z-index: 50;
+        }
+        
+        .sidebar-logo { display: none; }
+        
+        .nav-wrapper {
+            display: flex;
+            flex-direction: row;
+            width: max-content;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.6rem 1rem;
+            white-space: nowrap;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .main-content {
+            padding: 1.5rem 1rem;
+            height: calc(100dvh - 60px);
+            overflow-y: auto;
+        }
+
+        /* Desktop & Tablet (>= 1024px) */
+        @media (min-width: 1024px) {
+            body { padding: 1rem; }
+            .app-container { 
+                max-width: 1200px; 
+                height: 90vh; 
+                border-radius: 2rem; 
+                flex-direction: row; 
+            }
+            .sidebar { 
+                width: 16rem; 
+                flex-direction: column; 
+                overflow-x: hidden; 
+                overflow-y: hidden; 
+                padding: 2rem 1.5rem; 
+                border-bottom: none; 
+                border-right: 1px solid rgba(255,255,255,0.4); 
+                background: transparent;
+            }
+            .sidebar-logo { display: flex; }
+            .nav-wrapper { 
+                flex-direction: column; 
+                width: 100%; 
+                height: 100%; 
+            }
+            .nav-item { font-size: 1rem; padding: 0.75rem 1rem; }
+            .main-content { 
+                padding: 2rem; 
+                height: 100%; 
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="glass-panel app-container w-full max-w-[1200px] h-[90vh] rounded-[2rem] flex overflow-hidden relative">
+    <!-- Main Container -->
+    <div class="glass-panel app-container">
         
-        <!-- SIDEBAR -->
-        <aside class="sidebar w-64 flex flex-col py-8 px-6 border-r border-white/40 shrink-0 z-10">
-            <div class="sidebar-logo flex items-center gap-3 mb-10 pl-2">
+        <!-- SIDEBAR / TOP NAVIGATION -->
+        <aside class="sidebar no-scrollbar shrink-0">
+            <!-- Logo (Hanya Desktop) -->
+            <div class="sidebar-logo items-center gap-3 mb-8 pl-2">
                 <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/30">P</div>
                 <div>
                     <h1 class="font-bold text-gray-800 leading-tight">PUGUH</h1>
@@ -84,35 +157,43 @@
                 </div>
             </div>
 
-            <nav class="flex flex-row lg:flex-col gap-2 flex-1 overflow-x-auto lg:overflow-y-auto no-scrollbar" id="nav-menu">
-                <button onclick="switchTab('dashboard', event)" class="nav-item flex items-center gap-4 px-4 py-3 bg-white shadow-sm rounded-xl text-blue-600 font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>Dashboard</span>
-                </button>
-                <button onclick="switchTab('pos', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="shopping-cart" class="w-5 h-5"></i> <span>POS & Kasir</span>
-                </button>
-                <button onclick="switchTab('inventory', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="package" class="w-5 h-5"></i> <span>Inventaris</span>
-                </button>
-                <button onclick="switchTab('omnichannel', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="globe" class="w-5 h-5"></i> <span>Omnichannel</span>
-                </button>
-                <button onclick="switchTab('crm', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="users" class="w-5 h-5"></i> <span>CRM</span>
-                </button>
-                <button onclick="switchTab('reporting', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i> <span>Laporan</span>
-                </button>
-                <div class="hidden lg:block mt-auto"></div>
-                <button onclick="switchTab('settings', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="settings" class="w-5 h-5"></i> <span>Pengaturan</span>
-                </button>
-            </nav>
+            <!-- Navigasi -->
+            <div class="nav-wrapper">
+                <!-- Menu Utama -->
+                <nav class="flex flex-row lg:flex-col gap-2 flex-1 overflow-x-auto lg:overflow-y-auto no-scrollbar pb-2 lg:pb-0" id="nav-menu">
+                    <button onclick="switchTab('dashboard', event)" class="nav-item flex items-center gap-3 bg-white shadow-sm text-blue-600 font-medium transition-all">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('pos', event)" class="nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i> <span>POS & Kasir</span>
+                    </button>
+                    <button onclick="switchTab('inventory', event)" class="nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="package" class="w-5 h-5"></i> <span>Inventaris</span>
+                    </button>
+                    <button onclick="switchTab('omnichannel', event)" class="nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="globe" class="w-5 h-5"></i> <span>Omnichannel</span>
+                    </button>
+                    <button onclick="switchTab('crm', event)" class="nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="users" class="w-5 h-5"></i> <span>CRM</span>
+                    </button>
+                    <button onclick="switchTab('reporting', event)" class="nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i> <span>Laporan</span>
+                    </button>
+                </nav>
+
+                <!-- Menu Bawah (Hanya Desktop) -->
+                <div class="hidden lg:block mt-auto pt-4 border-t border-white/40">
+                    <button onclick="switchTab('settings', event)" class="nav-item w-full flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all">
+                        <i data-lucide="settings" class="w-5 h-5"></i> <span>Pengaturan</span>
+                    </button>
+                </div>
+            </div>
         </aside>
 
         <!-- MAIN CONTENT -->
-        <main class="main-content flex-1 flex flex-col p-8 overflow-y-auto no-scrollbar relative">
+        <main class="main-content no-scrollbar flex-1 flex flex-col relative">
             
+            <!-- HEADER -->
             <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div class="flex items-center gap-4">
                     <img src="https://i.pravatar.cc/150?img=32" alt="Profile" class="w-12 h-12 rounded-full border-2 border-white shadow-sm">
@@ -124,14 +205,15 @@
                 <div class="flex items-center gap-3 w-full md:w-auto">
                     <div class="relative w-full md:w-64">
                         <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" placeholder="Cari..." class="w-full pl-9 pr-4 py-2.5 bg-white/50 border border-white/60 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm">
+                        <input type="text" placeholder="Cari data..." class="w-full pl-9 pr-4 py-2.5 bg-white/50 border border-white/60 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm">
                     </div>
                 </div>
             </header>
 
-            <!-- DASHBOARD VIEW -->
-            <div id="view-dashboard" class="view-section grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+            <!-- ================= DASHBOARD VIEW ================= -->
+            <div id="view-dashboard" class="view-section grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in pb-10">
                 
+                <!-- Metrik Cards -->
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
                         <p class="text-gray-500 font-medium text-sm">Total Penjualan</p>
@@ -153,11 +235,13 @@
 
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
-                        <p class="text-gray-500 font-medium text-sm">Target</p>
+                        <p class="text-gray-500 font-medium text-sm">Target Bulanan</p>
                         <i data-lucide="more-horizontal" class="text-gray-400 w-5 h-5 cursor-pointer"></i>
                     </div>
                     <div class="flex items-center justify-between mt-4">
-                        <h3 class="text-3xl font-bold text-gray-800">84%</h3>
+                        <div>
+                            <h3 class="text-3xl font-bold text-gray-800">84%</h3>
+                        </div>
                         <div class="relative w-16 h-16 rounded-full flex items-center justify-center" style="background: conic-gradient(#3b82f6 84%, #e2e8f0 0);">
                             <div class="absolute inset-1 bg-white rounded-full"></div>
                             <span class="absolute text-xs font-bold text-blue-600">84%</span>
@@ -167,7 +251,7 @@
 
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
-                        <p class="text-gray-500 font-medium text-sm">Performa</p>
+                        <p class="text-gray-500 font-medium text-sm">Performa Tim</p>
                         <i data-lucide="bar-chart-3" class="text-gray-400 w-5 h-5 cursor-pointer"></i>
                     </div>
                     <div class="mt-4">
@@ -176,54 +260,54 @@
                     </div>
                 </div>
 
-                <!-- CHART -->
-                <div class="glass-card p-6 md:col-span-2 row-span-2">
-                    <div class="flex justify-between items-center mb-6">
-                        <h3 class="font-bold text-gray-800">Overview</h3>
+                <!-- Chart Section -->
+                <div class="glass-card p-6 md:col-span-2 md:row-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800">Grafik Penjualan</h3>
                     </div>
                     <div class="chart-container">
                         <canvas id="salesChart"></canvas>
                     </div>
                 </div>
 
-                <div class="glass-card p-6 row-span-2 flex flex-col gap-6">
+                <!-- Right Sidebar Lists -->
+                <div class="glass-card p-6 md:row-span-2 flex flex-col gap-6">
                     <div>
                         <h3 class="font-bold text-gray-800 mb-4">Tugas Mendatang</h3>
                         <div class="flex flex-col gap-3">
                             <div class="flex items-center gap-3 p-3 bg-white/50 rounded-xl">
                                 <div class="w-1.5 h-10 bg-blue-500 rounded-full"></div>
                                 <div class="flex-1">
-                                    <p class="text-sm font-semibold text-gray-800">Restock Gudang</p>
+                                    <p class="text-sm font-semibold text-gray-800">Restock Gudang A</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="mt-auto">
-                        <h3 class="font-bold text-gray-800 mb-4">Tim</h3>
+                        <h3 class="font-bold text-gray-800 mb-4">Tim Toko</h3>
                         <div class="flex items-center gap-3">
                             <img src="https://i.pravatar.cc/150?img=12" class="w-9 h-9 rounded-full">
-                            <p class="text-sm font-semibold text-gray-800">Sarah Chen</p>
+                            <p class="text-sm font-semibold text-gray-800">Sarah Chen (Kasir)</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- POS VIEW -->
-            <div id="view-pos" class="view-section hidden animate-fade-in">
+            <!-- ================= POS VIEW ================= -->
+            <div id="view-pos" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-6 min-h-[400px]">
-                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Kasir</h2>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Point of Sale</h2>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="pos-products-container">
-                        <!-- Produk akan di-load via JS -->
                         <div class="animate-pulse bg-gray-200 h-32 rounded-xl"></div>
                         <div class="animate-pulse bg-gray-200 h-32 rounded-xl"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- INVENTORY VIEW -->
-            <div id="view-inventory" class="view-section hidden animate-fade-in">
+            <!-- ================= INVENTORY VIEW ================= -->
+            <div id="view-inventory" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-6">
-                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Manajemen Inventaris</h2>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Inventaris</h2>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -235,7 +319,6 @@
                                 </tr>
                             </thead>
                             <tbody id="inventory-table-body">
-                                <!-- Data akan di-load via JS -->
                                 <tr><td colspan="4" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
                             </tbody>
                         </table>
@@ -243,32 +326,32 @@
                 </div>
             </div>
 
-            <!-- PLACEHOLDERS -->
-            <div id="view-omnichannel" class="view-section hidden animate-fade-in">
+            <!-- PLACEHOLDERS UNTUK MENU LAINNYA -->
+            <div id="view-omnichannel" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-12 text-center">
                     <i data-lucide="globe" class="w-16 h-16 text-blue-300 mx-auto mb-4"></i>
                     <h2 class="text-xl font-bold mb-2">Omnichannel</h2>
-                    <p class="text-gray-500">Sinkronisasi Marketplace berjalan normal.</p>
+                    <p class="text-gray-500">Integrasi Marketplace aktif.</p>
                 </div>
             </div>
 
-            <div id="view-crm" class="view-section hidden animate-fade-in">
+            <div id="view-crm" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-12 text-center">
                     <i data-lucide="users" class="w-16 h-16 text-purple-300 mx-auto mb-4"></i>
                     <h2 class="text-xl font-bold mb-2">CRM & Member</h2>
-                    <p class="text-gray-500">Fitur Loyalitas & Database Pelanggan.</p>
+                    <p class="text-gray-500">Database Pelanggan & Loyalitas.</p>
                 </div>
             </div>
 
-            <div id="view-reporting" class="view-section hidden animate-fade-in">
+            <div id="view-reporting" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-12 text-center">
                     <i data-lucide="bar-chart-2" class="w-16 h-16 text-emerald-300 mx-auto mb-4"></i>
                     <h2 class="text-xl font-bold mb-2">Laporan</h2>
-                    <p class="text-gray-500">Laporan Keuangan & Penjualan.</p>
+                    <p class="text-gray-500">Laporan Penjualan & Keuangan.</p>
                 </div>
             </div>
 
-            <div id="view-settings" class="view-section hidden animate-fade-in">
+            <div id="view-settings" class="view-section hidden animate-fade-in pb-10">
                 <div class="glass-card p-12 text-center">
                     <i data-lucide="settings" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
                     <h2 class="text-xl font-bold mb-2">Pengaturan</h2>
@@ -279,16 +362,15 @@
         </main>
     </div>
 
-    <!-- Load Config & App Logic -->
-    <script src="config.js"></script>
     <script>
+        // 1. Inisialisasi Ikon
         lucide.createIcons();
 
-        // --- 1. Chart.js Setup ---
+        // 2. Setup Chart.js
         let salesChartInstance = null;
         function initChart() {
             const ctx = document.getElementById('salesChart').getContext('2d');
-            if (salesChartInstance) salesChartInstance.destroy(); // Hapus chart lama jika ada
+            if (salesChartInstance) salesChartInstance.destroy();
 
             const gradientBlue = ctx.createLinearGradient(0, 0, 0, 300);
             gradientBlue.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
@@ -322,49 +404,55 @@
             });
         }
 
-        // --- 2. SPA Router ---
+        // 3. SPA Router (Navigasi)
         function switchTab(tabId, event) {
+            // Sembunyikan semua view
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Tampilkan target view
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
             
+            // Reset styling tombol menu
             document.querySelectorAll('.nav-item').forEach(el => {
-                el.className = 'nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap';
+                el.className = 'nav-item flex items-center gap-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 transition-all';
             });
+            // Set tombol yang diklik menjadi aktif
             if (event && event.currentTarget) {
-                event.currentTarget.className = 'nav-item flex items-center gap-4 px-4 py-3 bg-white shadow-sm rounded-xl text-blue-600 font-medium whitespace-nowrap transition-all';
+                event.currentTarget.className = 'nav-item flex items-center gap-3 bg-white shadow-sm text-blue-600 font-medium transition-all';
             }
 
-            // Inisialisasi Chart hanya saat tab dashboard dibuka
+            // Logika perpindahan tab
             if (tabId === 'dashboard') initChart();
-            
-            // Load data dari Supabase hanya jika tab dibuka
             if (tabId === 'inventory' || tabId === 'pos') loadDataFromSupabase();
         }
 
-        // --- 3. Supabase Data Fetching ---
+        // 4. Load Data dari Supabase
         async function loadDataFromSupabase() {
+            // Fallback data jika db kosong (untuk demo)
+            const dummyProducts = [
+                { sku: 'DUM-01', name: 'Produk Dummy 1', price: 15000, stock_quantity: 10 },
+                { sku: 'DUM-02', name: 'Produk Dummy 2', price: 20000, stock_quantity: 5 }
+            ];
+
             try {
                 const { data: products, error } = await db.from('products').select('*').order('name');
-                
                 if (error) throw error;
-
-                // Fallback data jika database masih kosong
-                const displayProducts = (products && products.length > 0) ? products : [
-                    { sku: 'DUM-01', name: 'Produk Dummy 1', price: 15000, stock_quantity: 10 },
-                    { sku: 'DUM-02', name: 'Produk Dummy 2', price: 20000, stock_quantity: 5 }
-                ];
-
-                renderInventoryTable(displayProducts);
-                renderPOSCards(displayProducts);
+                
+                const displayProducts = (products && products.length > 0) ? products : dummyProducts;
+                renderInventory(displayProducts);
+                renderPOS(displayProducts);
 
             } catch (err) {
                 console.error("Gagal load data:", err.message);
-                // Tampilkan pesan error di UI
-                document.getElementById('inventory-table-body').innerHTML = `<tr><td colspan="4" class="text-center text-red-500 py-4">Gagal terhubung ke database. Pastikan config.js benar.</td></tr>`;
+                // Tampilkan fallback jika Supabase belum diset
+                renderInventory(dummyProducts);
+                renderPOS(dummyProducts);
+                document.getElementById('inventory-table-body').insertAdjacentHTML('beforeend', 
+                    `<tr><td colspan="4" class="text-center text-xs text-red-500 py-2">⚠️ Gagal terhubung ke database. Menggunakan data dummy.</td></tr>`
+                );
             }
         }
 
-        function renderInventoryTable(products) {
+        function renderInventory(products) {
             const tbody = document.getElementById('inventory-table-body');
             tbody.innerHTML = products.map(p => `
                 <tr class="border-b border-gray-100 hover:bg-white/50 transition">
@@ -374,25 +462,27 @@
                     <td class="py-4">
                         ${p.stock_quantity > 10 
                             ? '<span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-md font-medium">Tersedia</span>' 
-                            : '<span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-md font-medium">Stok Menipis</span>'}
+                            : '<span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-md font-medium">Menipis</span>'}
                     </td>
                 </tr>
             `).join('');
         }
 
-        function renderPOSCards(products) {
+        function renderPOS(products) {
             const container = document.getElementById('pos-products-container');
             container.innerHTML = products.map(p => `
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition">
-                    <div class="bg-blue-50 h-20 rounded-lg mb-3 flex items-center justify-center"><i data-lucide="package" class="w-10 h-10 text-blue-400"></i></div>
+                    <div class="bg-blue-50 h-20 rounded-lg mb-3 flex items-center justify-center">
+                        <i data-lucide="package" class="w-10 h-10 text-blue-400"></i>
+                    </div>
                     <p class="font-semibold text-sm text-gray-800 truncate">${p.name}</p>
                     <p class="text-blue-600 font-bold mt-1">Rp ${p.price.toLocaleString('id-ID')}</p>
                 </div>
             `).join('');
-            lucide.createIcons(); // Re-render icon di dalam card
+            lucide.createIcons();
         }
 
-        // --- 4. Initialize App ---
+        // 5. Start App
         window.onload = () => {
             initChart();
         };
