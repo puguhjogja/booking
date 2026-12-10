@@ -4,16 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PUGUH-RETAIL - All-in-One System</title>
-    <!-- Tailwind CSS -->
+    
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Supabase JS & Config -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js"></script>
-
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         
@@ -48,33 +45,37 @@
             transform: translateY(-2px);
         }
 
-        /* Scrollbar Hidden */
+        /* Utilities */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Charts Fixed Height Fix */
+        .chart-container {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
 
-        /* Animations */
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
 
-        /* Mobile Responsive Sidebar */
+        /* Responsive */
         @media (max-width: 1024px) {
-            .app-container { flex-direction: column; height: 100vh !important; border-radius: 0 !important; }
+            .app-container { flex-direction: column; height: 100dvh !important; border-radius: 0 !important; padding-bottom: 0;}
             .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 1rem; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.4); }
             .sidebar-logo { display: none; }
             .nav-item span { display: none; }
             .nav-item { padding: 0.75rem; justify-content: center; }
-            .main-content { padding: 1.5rem !important; }
+            .main-content { padding: 1rem !important; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Main App Container -->
     <div class="glass-panel app-container w-full max-w-[1200px] h-[90vh] rounded-[2rem] flex overflow-hidden relative">
         
         <!-- SIDEBAR -->
         <aside class="sidebar w-64 flex flex-col py-8 px-6 border-r border-white/40 shrink-0 z-10">
-            <!-- Logo -->
             <div class="sidebar-logo flex items-center gap-3 mb-10 pl-2">
                 <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/30">P</div>
                 <div>
@@ -83,7 +84,6 @@
                 </div>
             </div>
 
-            <!-- Navigation -->
             <nav class="flex flex-row lg:flex-col gap-2 flex-1 overflow-x-auto lg:overflow-y-auto no-scrollbar" id="nav-menu">
                 <button onclick="switchTab('dashboard', event)" class="nav-item flex items-center gap-4 px-4 py-3 bg-white shadow-sm rounded-xl text-blue-600 font-medium whitespace-nowrap transition-all">
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>Dashboard</span>
@@ -98,7 +98,7 @@
                     <i data-lucide="globe" class="w-5 h-5"></i> <span>Omnichannel</span>
                 </button>
                 <button onclick="switchTab('crm', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
-                    <i data-lucide="users" class="w-5 h-5"></i> <span>CRM & Member</span>
+                    <i data-lucide="users" class="w-5 h-5"></i> <span>CRM</span>
                 </button>
                 <button onclick="switchTab('reporting', event)" class="nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap">
                     <i data-lucide="bar-chart-2" class="w-5 h-5"></i> <span>Laporan</span>
@@ -113,7 +113,6 @@
         <!-- MAIN CONTENT -->
         <main class="main-content flex-1 flex flex-col p-8 overflow-y-auto no-scrollbar relative">
             
-            <!-- HEADER -->
             <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div class="flex items-center gap-4">
                     <img src="https://i.pravatar.cc/150?img=32" alt="Profile" class="w-12 h-12 rounded-full border-2 border-white shadow-sm">
@@ -125,47 +124,40 @@
                 <div class="flex items-center gap-3 w-full md:w-auto">
                     <div class="relative w-full md:w-64">
                         <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="text" placeholder="Cari transaksi, produk..." class="w-full pl-9 pr-4 py-2.5 bg-white/50 border border-white/60 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm">
+                        <input type="text" placeholder="Cari..." class="w-full pl-9 pr-4 py-2.5 bg-white/50 border border-white/60 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm">
                     </div>
-                    <button class="p-2.5 bg-white/50 border border-white/60 rounded-xl text-gray-500 hover:text-blue-600 shadow-sm hidden md:block"><i data-lucide="message-square" class="w-5 h-5"></i></button>
-                    <button class="p-2.5 bg-white/50 border border-white/60 rounded-xl text-gray-500 hover:text-blue-600 shadow-sm hidden md:block"><i data-lucide="bell" class="w-5 h-5"></i></button>
                 </div>
             </header>
 
-            <!-- ================= DASHBOARD VIEW ================= -->
+            <!-- DASHBOARD VIEW -->
             <div id="view-dashboard" class="view-section grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
                 
-                <!-- Metric Cards -->
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
-                        <p class="text-gray-500 font-medium text-sm">Total Pendapatan</p>
+                        <p class="text-gray-500 font-medium text-sm">Total Penjualan</p>
                         <i data-lucide="more-horizontal" class="text-gray-400 w-5 h-5 cursor-pointer"></i>
                     </div>
                     <div class="mt-4 flex items-end gap-3">
-                        <h3 class="text-3xl font-bold text-gray-800">Rp 245,5 Jt</h3>
-                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-md mb-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12.5%</span>
+                        <h3 class="text-3xl font-bold text-gray-800">Rp 24.5M</h3>
+                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-md mb-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12%</span>
                     </div>
                     <div class="mt-5 h-12 w-full flex items-end gap-1.5">
-                        <div class="w-full bg-blue-100 rounded-t-sm h-[30%] transition-all hover:bg-blue-200"></div>
-                        <div class="w-full bg-blue-200 rounded-t-sm h-[50%] transition-all hover:bg-blue-300"></div>
-                        <div class="w-full bg-blue-300 rounded-t-sm h-[25%] transition-all hover:bg-blue-400"></div>
-                        <div class="w-full bg-blue-400 rounded-t-sm h-[75%] transition-all hover:bg-blue-500"></div>
-                        <div class="w-full bg-blue-600 rounded-t-sm h-full transition-all hover:bg-blue-700"></div>
-                        <div class="w-full bg-blue-300 rounded-t-sm h-[60%] transition-all hover:bg-blue-400"></div>
-                        <div class="w-full bg-blue-200 rounded-t-sm h-[40%] transition-all hover:bg-blue-300"></div>
+                        <div class="w-full bg-blue-100 rounded-t-sm h-[30%]"></div>
+                        <div class="w-full bg-blue-200 rounded-t-sm h-[50%]"></div>
+                        <div class="w-full bg-blue-300 rounded-t-sm h-[25%]"></div>
+                        <div class="w-full bg-blue-400 rounded-t-sm h-[75%]"></div>
+                        <div class="w-full bg-blue-600 rounded-t-sm h-full"></div>
+                        <div class="w-full bg-blue-300 rounded-t-sm h-[60%]"></div>
                     </div>
                 </div>
 
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
-                        <p class="text-gray-500 font-medium text-sm">Target Penjualan</p>
+                        <p class="text-gray-500 font-medium text-sm">Target</p>
                         <i data-lucide="more-horizontal" class="text-gray-400 w-5 h-5 cursor-pointer"></i>
                     </div>
                     <div class="flex items-center justify-between mt-4">
-                        <div>
-                            <h3 class="text-3xl font-bold text-gray-800">84%</h3>
-                            <p class="text-xs text-gray-400 mt-1">Rp 180Jt / Rp 215Jt</p>
-                        </div>
+                        <h3 class="text-3xl font-bold text-gray-800">84%</h3>
                         <div class="relative w-16 h-16 rounded-full flex items-center justify-center" style="background: conic-gradient(#3b82f6 84%, #e2e8f0 0);">
                             <div class="absolute inset-1 bg-white rounded-full"></div>
                             <span class="absolute text-xs font-bold text-blue-600">84%</span>
@@ -175,131 +167,60 @@
 
                 <div class="glass-card p-6 flex flex-col justify-between">
                     <div class="flex justify-between items-start">
-                        <p class="text-gray-500 font-medium text-sm">Performa Tim</p>
+                        <p class="text-gray-500 font-medium text-sm">Performa</p>
                         <i data-lucide="bar-chart-3" class="text-gray-400 w-5 h-5 cursor-pointer"></i>
                     </div>
                     <div class="mt-4">
                         <h3 class="text-3xl font-bold text-gray-800">91%</h3>
-                        <p class="text-xs text-gray-400 mt-1 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3 text-emerald-500"></i> Sangat Baik (Top 3)</p>
+                        <p class="text-xs text-gray-400 mt-1 flex items-center gap-1"><i data-lucide="check-circle" class="w-3 h-3 text-emerald-500"></i> Sangat Baik</p>
                     </div>
                 </div>
 
-                <!-- Chart Section -->
+                <!-- CHART -->
                 <div class="glass-card p-6 md:col-span-2 row-span-2">
                     <div class="flex justify-between items-center mb-6">
-                        <h3 class="font-bold text-gray-800">Project Overview</h3>
-                        <div class="flex gap-4 text-sm">
-                            <span class="flex items-center gap-2 text-gray-500"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Revenue</span>
-                            <span class="flex items-center gap-2 text-gray-500"><span class="w-3 h-3 rounded-full bg-purple-500"></span> Velocity</span>
-                        </div>
+                        <h3 class="font-bold text-gray-800">Overview</h3>
                     </div>
-                    <div class="w-full h-[250px]">
+                    <div class="chart-container">
                         <canvas id="salesChart"></canvas>
                     </div>
                 </div>
 
-                <!-- Right Sidebar Lists -->
                 <div class="glass-card p-6 row-span-2 flex flex-col gap-6">
                     <div>
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="font-bold text-gray-800">Upcoming Deadlines</h3>
-                            <i data-lucide="more-horizontal" class="w-5 h-5 text-gray-400 cursor-pointer"></i>
-                        </div>
+                        <h3 class="font-bold text-gray-800 mb-4">Tugas Mendatang</h3>
                         <div class="flex flex-col gap-3">
-                            <div class="flex items-center gap-3 p-3 bg-white/50 rounded-xl border border-white/60">
+                            <div class="flex items-center gap-3 p-3 bg-white/50 rounded-xl">
                                 <div class="w-1.5 h-10 bg-blue-500 rounded-full"></div>
                                 <div class="flex-1">
-                                    <p class="text-sm font-semibold text-gray-800">Client Portal V2</p>
-                                    <p class="text-xs text-gray-500">Jun 25, 2023</p>
+                                    <p class="text-sm font-semibold text-gray-800">Restock Gudang</p>
                                 </div>
-                                <span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded-md font-medium">Priority</span>
-                            </div>
-                            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/40 transition">
-                                <div class="w-1.5 h-10 bg-yellow-400 rounded-full"></div>
-                                <div class="flex-1">
-                                    <p class="text-sm font-semibold text-gray-800">Market Analysis</p>
-                                    <p class="text-xs text-gray-500">Jun 28, 2023</p>
-                                </div>
-                                <span class="text-[10px] bg-yellow-100 text-yellow-600 px-2 py-1 rounded-md font-medium">Priority</span>
-                            </div>
-                            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/40 transition">
-                                <div class="w-1.5 h-10 bg-red-400 rounded-full"></div>
-                                <div class="flex-1">
-                                    <p class="text-sm font-semibold text-gray-800">Security Audit</p>
-                                    <p class="text-xs text-gray-500">Jan 25, 2023</p>
-                                </div>
-                                <span class="text-[10px] bg-red-100 text-red-600 px-2 py-1 rounded-md font-medium">Priority</span>
                             </div>
                         </div>
                     </div>
-
-                    <div class="mt-2">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="font-bold text-gray-800">Team Members</h3>
-                            <i data-lucide="more-horizontal" class="w-5 h-5 text-gray-400 cursor-pointer"></i>
-                        </div>
-                        <div class="flex flex-col gap-4">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://i.pravatar.cc/150?img=12" class="w-9 h-9 rounded-full">
-                                    <div>
-                                        <p class="text-sm font-semibold text-gray-800">Sarah Chen</p>
-                                        <p class="text-[11px] text-gray-500">Owner</p>
-                                    </div>
-                                </div>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://i.pravatar.cc/150?img=11" class="w-9 h-9 rounded-full">
-                                    <div>
-                                        <p class="text-sm font-semibold text-gray-800">Nathar Nalos</p>
-                                        <p class="text-[11px] text-gray-500">Kasir</p>
-                                    </div>
-                                </div>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://i.pravatar.cc/150?img=13" class="w-9 h-9 rounded-full">
-                                    <div>
-                                        <p class="text-sm font-semibold text-gray-800">Astra Hember</p>
-                                        <p class="text-[11px] text-gray-500">Gudang</p>
-                                    </div>
-                                </div>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
-                            </div>
+                    <div class="mt-auto">
+                        <h3 class="font-bold text-gray-800 mb-4">Tim</h3>
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/150?img=12" class="w-9 h-9 rounded-full">
+                            <p class="text-sm font-semibold text-gray-800">Sarah Chen</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= POS VIEW ================= -->
+            <!-- POS VIEW -->
             <div id="view-pos" class="view-section hidden animate-fade-in">
                 <div class="glass-card p-6 min-h-[400px]">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-bold text-gray-800">Point of Sale (Kasir)</h2>
-                        <div class="flex gap-2">
-                            <input type="text" placeholder="Scan Barcode / Cari..." class="px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                        <!-- Dummy Products -->
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition">
-                            <div class="bg-blue-50 h-20 rounded-lg mb-3 flex items-center justify-center"><i data-lucide="coffee" class="w-10 h-10 text-blue-400"></i></div>
-                            <p class="font-semibold text-sm text-gray-800">Kopi Susu Gula Aren</p>
-                            <p class="text-blue-600 font-bold mt-1">Rp 18.000</p>
-                        </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition">
-                            <div class="bg-orange-50 h-20 rounded-lg mb-3 flex items-center justify-center"><i data-lucide="croissant" class="w-10 h-10 text-orange-400"></i></div>
-                            <p class="font-semibold text-sm text-gray-800">Croissant Butter</p>
-                            <p class="text-blue-600 font-bold mt-1">Rp 25.000</p>
-                        </div>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800">Kasir</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="pos-products-container">
+                        <!-- Produk akan di-load via JS -->
+                        <div class="animate-pulse bg-gray-200 h-32 rounded-xl"></div>
+                        <div class="animate-pulse bg-gray-200 h-32 rounded-xl"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= INVENTORY VIEW ================= -->
+            <!-- INVENTORY VIEW -->
             <div id="view-inventory" class="view-section hidden animate-fade-in">
                 <div class="glass-card p-6">
                     <h2 class="text-2xl font-bold mb-6 text-gray-800">Manajemen Inventaris</h2>
@@ -309,184 +230,172 @@
                                 <tr class="border-b border-gray-200 text-gray-500 text-sm">
                                     <th class="pb-4 font-medium">SKU</th>
                                     <th class="pb-4 font-medium">Nama Produk</th>
-                                    <th class="pb-4 font-medium">Kategori</th>
                                     <th class="pb-4 font-medium">Stok</th>
                                     <th class="pb-4 font-medium">Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr class="border-b border-gray-100 hover:bg-white/50 transition">
-                                    <td class="py-4 text-sm font-medium text-gray-600">KOP-01</td>
-                                    <td class="py-4 font-semibold text-gray-800">Kopi Susu Gula Aren</td>
-                                    <td class="py-4 text-sm text-gray-600">Minuman</td>
-                                    <td class="py-4 text-sm font-medium">120</td>
-                                    <td class="py-4"><span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-md font-medium">Tersedia</span></td>
-                                </tr>
-                                <tr class="border-b border-gray-100 hover:bg-white/50 transition">
-                                    <td class="py-4 text-sm font-medium text-gray-600">CRS-02</td>
-                                    <td class="py-4 font-semibold text-gray-800">Croissant Butter</td>
-                                    <td class="py-4 text-sm text-gray-600">Makanan</td>
-                                    <td class="py-4 text-sm font-medium">5</td>
-                                    <td class="py-4"><span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-md font-medium">Stok Menipis</span></td>
-                                </tr>
+                            <tbody id="inventory-table-body">
+                                <!-- Data akan di-load via JS -->
+                                <tr><td colspan="4" class="text-center py-4 text-gray-400">Memuat data...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= OTHER VIEWS (Placeholder) ================= -->
+            <!-- PLACEHOLDERS -->
             <div id="view-omnichannel" class="view-section hidden animate-fade-in">
-                <div class="glass-card p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
-                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-6">
-                        <i data-lucide="globe" class="w-10 h-10 text-blue-500"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold mb-2 text-gray-800">Integrasi Omnichannel</h2>
-                    <p class="text-gray-500 max-w-md">Sinkronisasi Stok & Pesanan dari Shopee, Tokopedia, TikTok Shop, dan Webstore berjalan normal.</p>
+                <div class="glass-card p-12 text-center">
+                    <i data-lucide="globe" class="w-16 h-16 text-blue-300 mx-auto mb-4"></i>
+                    <h2 class="text-xl font-bold mb-2">Omnichannel</h2>
+                    <p class="text-gray-500">Sinkronisasi Marketplace berjalan normal.</p>
                 </div>
             </div>
 
             <div id="view-crm" class="view-section hidden animate-fade-in">
-                <div class="glass-card p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
-                    <div class="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mb-6">
-                        <i data-lucide="users" class="w-10 h-10 text-purple-500"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold mb-2 text-gray-800">CRM & Loyalitas Pelanggan</h2>
-                    <p class="text-gray-500 max-w-md">Total Member Aktif: 1,245 | Poin Beredar: 45,000 | Tier: Gold & Platinum.</p>
+                <div class="glass-card p-12 text-center">
+                    <i data-lucide="users" class="w-16 h-16 text-purple-300 mx-auto mb-4"></i>
+                    <h2 class="text-xl font-bold mb-2">CRM & Member</h2>
+                    <p class="text-gray-500">Fitur Loyalitas & Database Pelanggan.</p>
                 </div>
             </div>
 
             <div id="view-reporting" class="view-section hidden animate-fade-in">
-                <div class="glass-card p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
-                    <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-6">
-                        <i data-lucide="bar-chart-2" class="w-10 h-10 text-emerald-500"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold mb-2 text-gray-800">Laporan & Akuntansi</h2>
-                    <p class="text-gray-500 max-w-md">Laporan Laba/Rugi, Neraca, Arus Kas, dan Laporan Penjualan Multi-Outlet siap diunduh.</p>
+                <div class="glass-card p-12 text-center">
+                    <i data-lucide="bar-chart-2" class="w-16 h-16 text-emerald-300 mx-auto mb-4"></i>
+                    <h2 class="text-xl font-bold mb-2">Laporan</h2>
+                    <p class="text-gray-500">Laporan Keuangan & Penjualan.</p>
                 </div>
             </div>
 
             <div id="view-settings" class="view-section hidden animate-fade-in">
-                <div class="glass-card p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
-                    <div class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mb-6">
-                        <i data-lucide="settings" class="w-10 h-10 text-gray-500"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold mb-2 text-gray-800">Pengaturan Sistem</h2>
-                    <p class="text-gray-500 max-w-md">Konfigurasi Multi-Outlet, Pajak, Metode Pembayaran, dan Hak Akses Karyawan.</p>
+                <div class="glass-card p-12 text-center">
+                    <i data-lucide="settings" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+                    <h2 class="text-xl font-bold mb-2">Pengaturan</h2>
+                    <p class="text-gray-500">Konfigurasi Sistem & Hak Akses.</p>
                 </div>
             </div>
 
         </main>
     </div>
 
-    <!-- JavaScript Logic -->
+    <!-- Load Config & App Logic -->
+    <script src="config.js"></script>
     <script>
-        // Initialize Icons
         lucide.createIcons();
 
-        // Chart.js Configuration (Smooth Gradient Area Chart)
-        const ctx = document.getElementById('salesChart').getContext('2d');
-        
-        const gradientBlue = ctx.createLinearGradient(0, 0, 0, 300);
-        gradientBlue.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
-        gradientBlue.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+        // --- 1. Chart.js Setup ---
+        let salesChartInstance = null;
+        function initChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            if (salesChartInstance) salesChartInstance.destroy(); // Hapus chart lama jika ada
 
-        const gradientPurple = ctx.createLinearGradient(0, 0, 0, 300);
-        gradientPurple.addColorStop(0, 'rgba(168, 85, 247, 0.4)');
-        gradientPurple.addColorStop(1, 'rgba(168, 85, 247, 0.0)');
+            const gradientBlue = ctx.createLinearGradient(0, 0, 0, 300);
+            gradientBlue.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+            gradientBlue.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
 
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags'],
-                datasets: [
-                    {
-                        label: 'Revenue',
-                        data: [120, 190, 150, 250, 220, 300, 350, 400],
+            salesChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Pendapatan',
+                        data: [120, 190, 150, 250, 220, 300],
                         borderColor: '#3b82f6',
                         backgroundColor: gradientBlue,
                         borderWidth: 3,
                         tension: 0.4,
                         fill: true,
                         pointRadius: 0,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: '#fff',
-                        pointBorderColor: '#3b82f6',
-                        pointBorderWidth: 2
-                    },
-                    {
-                        label: 'Velocity',
-                        data: [80, 150, 120, 200, 180, 250, 280, 320],
-                        borderColor: '#a855f7',
-                        backgroundColor: gradientPurple,
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true,
-                        pointRadius: 0,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: '#fff',
-                        pointBorderColor: '#a855f7',
-                        pointBorderWidth: 2
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                        titleColor: '#1f2937',
-                        bodyColor: '#4b5563',
-                        borderColor: 'rgba(255,255,255,0.5)',
-                        borderWidth: 1,
-                        padding: 12,
-                        boxPadding: 6,
-                        usePointStyle: true,
-                        callbacks: {
-                            label: function(context) {
-                                return ' ' + context.dataset.label + ': ' + context.parsed.y + 'K';
-                            }
-                        }
-                    }
+                        pointHoverRadius: 6
+                    }]
                 },
-                scales: {
-                    y: { 
-                        display: false, 
-                        beginAtZero: true,
-                        grid: { display: false }
-                    },
-                    x: { 
-                        grid: { display: false }, 
-                        border: { display: false },
-                        ticks: { color: '#9ca3af', font: { size: 12 } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { display: false, beginAtZero: true },
+                        x: { grid: { display: false }, border: { display: false } }
                     }
-                },
-                interaction: { intersect: false, mode: 'index' }
-            }
-        });
+                }
+            });
+        }
 
-        // SPA Router Logic
+        // --- 2. SPA Router ---
         function switchTab(tabId, event) {
-            // Sembunyikan semua view
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-            // Tampilkan view target
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
             
-            // Reset semua tombol navigasi ke default
             document.querySelectorAll('.nav-item').forEach(el => {
                 el.className = 'nav-item flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-blue-600 hover:bg-white/50 rounded-xl transition-all whitespace-nowrap';
             });
-            
-            // Set tombol yang diklik menjadi aktif
             if (event && event.currentTarget) {
                 event.currentTarget.className = 'nav-item flex items-center gap-4 px-4 py-3 bg-white shadow-sm rounded-xl text-blue-600 font-medium whitespace-nowrap transition-all';
             }
+
+            // Inisialisasi Chart hanya saat tab dashboard dibuka
+            if (tabId === 'dashboard') initChart();
             
-            // Re-render Icons untuk konten yang baru dimuat
-            lucide.createIcons();
+            // Load data dari Supabase hanya jika tab dibuka
+            if (tabId === 'inventory' || tabId === 'pos') loadDataFromSupabase();
         }
+
+        // --- 3. Supabase Data Fetching ---
+        async function loadDataFromSupabase() {
+            try {
+                const { data: products, error } = await db.from('products').select('*').order('name');
+                
+                if (error) throw error;
+
+                // Fallback data jika database masih kosong
+                const displayProducts = (products && products.length > 0) ? products : [
+                    { sku: 'DUM-01', name: 'Produk Dummy 1', price: 15000, stock_quantity: 10 },
+                    { sku: 'DUM-02', name: 'Produk Dummy 2', price: 20000, stock_quantity: 5 }
+                ];
+
+                renderInventoryTable(displayProducts);
+                renderPOSCards(displayProducts);
+
+            } catch (err) {
+                console.error("Gagal load data:", err.message);
+                // Tampilkan pesan error di UI
+                document.getElementById('inventory-table-body').innerHTML = `<tr><td colspan="4" class="text-center text-red-500 py-4">Gagal terhubung ke database. Pastikan config.js benar.</td></tr>`;
+            }
+        }
+
+        function renderInventoryTable(products) {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = products.map(p => `
+                <tr class="border-b border-gray-100 hover:bg-white/50 transition">
+                    <td class="py-4 text-sm font-medium text-gray-600">${p.sku}</td>
+                    <td class="py-4 font-semibold text-gray-800">${p.name}</td>
+                    <td class="py-4 text-sm font-medium">${p.stock_quantity}</td>
+                    <td class="py-4">
+                        ${p.stock_quantity > 10 
+                            ? '<span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-md font-medium">Tersedia</span>' 
+                            : '<span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-md font-medium">Stok Menipis</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPOSCards(products) {
+            const container = document.getElementById('pos-products-container');
+            container.innerHTML = products.map(p => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition">
+                    <div class="bg-blue-50 h-20 rounded-lg mb-3 flex items-center justify-center"><i data-lucide="package" class="w-10 h-10 text-blue-400"></i></div>
+                    <p class="font-semibold text-sm text-gray-800 truncate">${p.name}</p>
+                    <p class="text-blue-600 font-bold mt-1">Rp ${p.price.toLocaleString('id-ID')}</p>
+                </div>
+            `).join('');
+            lucide.createIcons(); // Re-render icon di dalam card
+        }
+
+        // --- 4. Initialize App ---
+        window.onload = () => {
+            initChart();
+        };
     </script>
 </body>
 </html>
