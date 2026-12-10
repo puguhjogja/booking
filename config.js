@@ -1,7 +1,12 @@
 // config.js
-// Ganti dengan URL dan Anon Key dari project Supabase Anda (Settings -> API)
-const SUPABASE_URL = "https://rbgacmoasekoiqbzlfwr.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_H6rc9It9C5gqeSAocJdKug_k0izZv5X";
+// Pastikan script Supabase CDN dimuat SEBELUM file ini di index.html
 
-// Inisialisasi Supabase Client
-const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL = "https://zmiozzjzycwbjwirbhzd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_jRpmR_Vze5hPjyarmssEPw_hWEvW7zb";
+
+if (!SUPABASE_URL.includes("supabase.co")) {
+    console.error("⚠️ Peringatan: URL Supabase belum dikonfigurasi di config.js");
+}
+
+// Gunakan window.supabase dari CDN
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
