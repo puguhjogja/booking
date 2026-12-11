@@ -641,10 +641,10 @@ function loginView() {
   $('#root').innerHTML = `<div class="card login"><div class="brand"><div class="logo">F</div><div><b>FREEDOM</b><small>PMS · MULTI HOTEL</small></div></div>
   <form data-form="login" class="list"><div><label>Email staf</label><input name="email" type="email" required></div><div><label>Kata sandi</label><input name="password" type="password" required></div><button class="btn" type="submit">Masuk</button></form></div>`;
 }
-const fatal = e => { $('#root').innerHTML = `<div class="card login"><b>Gagal memuat data</b><p class="muted">${esc(e.message || e)}<br>Pastikan supabase/schema.sql (v2) sudah dijalankan.</p></div>`; };
+const fatal = e => { $('#root').innerHTML = `<div class="card login"><b>Gagal memuat data</b><p class="muted">${esc(e.message || e)}<br>Periksa koneksi internet, isi js/config.js, dan pastikan supabase/schema.sql (v2) sudah dijalankan.</p><button class="btn" onclick="location.reload()">Muat ulang</button></div>`; };
 async function selectHotel(id) {
   const h = S.hotels.find(x => x.id === id); if (!h) throw new Error('Hotel tidak ditemukan.');
-  S.hotel = h; DB.setHotel(id); localStorage.setItem('freedom_hotel', id);
+  S.hotel = h; DB.setHotel(id); store.setItem('freedom_hotel', id);
   UI.rtype = null; UI.rplan = null; UI.q = ''; UI.resTab = 'all';
   await load();
 }
@@ -665,7 +665,7 @@ async function start() {
     if (!usable.length && !S.me.is_central) {
       $('#root').innerHTML = '<div class="card login"><b>Belum ada hotel untuk akun ini</b><p class="muted">Akun Anda belum ditugaskan ke hotel mana pun (atau hotelnya dinonaktifkan). Hubungi admin pusat.</p><button class="btn ghost" data-act="logout">Keluar</button></div>'; return;
     }
-    const first = usable.find(h => h.id === localStorage.getItem('freedom_hotel')) || usable[0] || null;
+    const first = usable.find(h => h.id === store.getItem('freedom_hotel')) || usable[0] || null;
     if (first) await selectHotel(first.id);
     if (S.me.is_central) { UI.route = 'central'; await loadGroup(); }
   } catch (e) { return fatal(e); }
@@ -674,7 +674,7 @@ async function start() {
 }
 let started = false;
 (async () => {
-  await DB.init();
+  try { await DB.init(); } catch (e) { return fatal(e); }
   let t; DB.subscribe(() => { if (!USER || !S.hotel) return; clearTimeout(t); t = setTimeout(async () => { if ($('#modal-root').innerHTML) return; try { await load(); render(); } catch (_) { /* abaikan */ } }, 200); });
-  await start(); started = true;
+  try { await start(); started = true; } catch (e) { fatal(e); }
 })();
