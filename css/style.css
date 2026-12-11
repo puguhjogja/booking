@@ -150,3 +150,11 @@ tr:hover td{background:rgba(255,255,255,.35)}
 .hbar.thin{height:6px;min-width:70px}
 .num{text-align:right}
 @media(max-width:560px){.feat-grid{grid-template-columns:1fr}.hotelsw{min-width:0;flex:1}}
+
+/* HP: pemilih hotel selebar layar, menu bawah bisa digeser */
+@media(max-width:860px){
+  .hotelsw,.hotelchip{order:4;flex:1 1 100%;max-width:none;text-align:center}
+  .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto;min-width:70px}
+}
