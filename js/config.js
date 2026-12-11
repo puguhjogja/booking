@@ -4,6 +4,6 @@
 // Jika dikosongkan, FREEDOM berjalan dalam MODE DEMO (3 hotel contoh, data tersimpan di browser).
 const CONFIG = {
   SUPABASE_URL: 'https://otgphcaihhplitporoby.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_secret_TJV9m8sDRC2_K0dd2FNiog_qZ9fod3H',
+  SUPABASE_ANON_KEY: 'sb_publishable_vKtNkJeXVp5ZL-zYZ-lGdw_Y0EaQ2Hm',
   GROUP_NAME: 'FREEDOM Hotel Group',
 };
