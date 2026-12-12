@@ -1,25 +1,42 @@
 const LOG = (msg, data) => console.log(`%c[BOOT] ${msg}`, 'color:#6366f1;font-weight:bold', data || '');
 
+// ============================================
+// PROTOCOL CHECK (ES Modules butuh http/https)
+// ============================================
 if (location.protocol === 'file:') {
-    document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;max-width:600px;margin:0 auto;">
-        <h2 style="color:#ef4444;">⚠️ Buka via HTTP Server</h2>
-        <p>Gunakan Live Server (VS Code) atau jalankan:</p>
-        <pre style="background:#f3f4f6;padding:15px;border-radius:8px;">python -m http.server 8000</pre>
-        <p>Lalu buka <code>http://localhost:8000</code></p>
-    </div>`;
-    throw new Error('Cannot run ES Modules on file:// protocol');
+    document.body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:#e0eafc;font-family:sans-serif;">
+            <div style="max-width:600px;background:#fff;padding:40px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
+                <h2 style="color:#ef4444;margin-bottom:20px;">⚠️ Buka via HTTP Server</h2>
+                <p style="margin-bottom:15px;">Aplikasi ini menggunakan <b>ES Modules</b> yang diblokir browser saat dibuka via <code>file://</code>.</p>
+                <p style="margin-bottom:10px;"><b>Pilih salah satu:</b></p>
+                <ol style="text-align:left;padding-left:25px;line-height:2;">
+                    <li>VS Code → ekstensi <b>Live Server</b> → klik kanan <code>index.html</code> → <b>Open with Live Server</b></li>
+                    <li>Terminal di folder project → <code>python -m http.server 8000</code> → buka <code>http://localhost:8000</code></li>
+                    <li>Terminal → <code>npx serve</code> → buka URL yang muncul</li>
+                    <li>Deploy ke GitHub Pages / Netlify / Vercel</li>
+                </ol>
+            </div>
+        </div>`;
+    throw new Error('ES Modules require http/https protocol');
 }
 
+// ============================================
+// WATCHDOG
+// ============================================
 let watchdogActive = true;
 setTimeout(() => {
     if (watchdogActive && !window.__APP_INITIALIZED__) {
         document.body.insertAdjacentHTML('beforeend', `
             <div style="position:fixed;bottom:0;left:0;right:0;background:#ef4444;color:#fff;padding:16px;z-index:99999;font-family:monospace;font-size:13px;">
-                ⚠️ Gagal inisialisasi. Buka DevTools (F12) → Console.
+                ⚠️ Aplikasi gagal init setelah 6 detik. Buka DevTools (F12) → Console.
             </div>`);
     }
 }, 6000);
 
+// ============================================
+// MAIN
+// ============================================
 async function initApp() {
     LOG('Starting boot...');
     window.__APP_INITIALIZED__ = true;
@@ -31,9 +48,10 @@ async function initApp() {
         LOG('✅ db.js loaded');
     } catch (err) {
         LOG('❌ db.js failed:', err);
-        document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;">
-            <h2 style="color:#ef4444;">Gagal load db.js</h2>
-            <pre style="background:#f3f4f6;padding:15px;border-radius:8px;overflow:auto;">${err.message}\n${err.stack || ''}</pre>
+        document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;max-width:800px;margin:0 auto;">
+            <h2 style="color:#ef4444;">Gagal memuat database module</h2>
+            <p>Kemungkinan: CDN down, cache lama, atau syntax error di db.js.</p>
+            <pre style="background:#f3f4f6;padding:15px;border-radius:8px;overflow:auto;font-size:12px;">${err.message}\n\n${err.stack || ''}</pre>
         </div>`;
         return;
     }
@@ -51,42 +69,78 @@ async function initApp() {
         subscribeToReservations, subscribeToHotels
     } = db;
 
-    const urlBad = !SUPABASE_URL || SUPABASE_URL.includes('PROJECT-ID') || !SUPABASE_URL.startsWith('http');
-    const keyBad = !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.length < 20;
+    // Validasi config
+    const urlBad = !SUPABASE_URL || !SUPABASE_URL.startsWith('http') || SUPABASE_URL.includes('YOUR-PROJECT');
+    const keyBad = !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.length < 20 || SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
+
+    LOG('Config:', {
+        url: SUPABASE_URL,
+        url_ok: !urlBad,
+        key_len: SUPABASE_ANON_KEY?.length || 0,
+        key_ok: !keyBad
+    });
+
     if (urlBad || keyBad) {
-        LOG('❌ Config invalid');
-        document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif;max-width:600px;margin:0 auto;">
-            <h2 style="color:#ef4444;">⚠️ Setup Config</h2>
-            <p>Isi <code>js/config.js</code> dengan URL & Key Supabase.</p>
-            <p style="font-size:12px;color:#6b7280;">Console untuk detail.</p>
-        </div>`;
+        document.body.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:#e0eafc;font-family:sans-serif;">
+                <div style="max-width:650px;background:#fff;padding:40px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
+                    <h2 style="color:#ef4444;margin-bottom:20px;">⚠️ Config Belum Diisi</h2>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;padding:15px;border-radius:8px;margin-bottom:20px;">
+                        <b>Status config saat ini:</b>
+                        <pre style="margin-top:10px;font-size:12px;white-space:pre-wrap;">SUPABASE_URL = ${JSON.stringify(SUPABASE_URL)}
+Status: ${urlBad ? '❌ TIDAK VALID' : '✅ OK'}
+
+SUPABASE_ANON_KEY = ${SUPABASE_ANON_KEY ? SUPABASE_ANON_KEY.substring(0, 25) + '...' : '(kosong)'}
+Status: ${keyBad ? '❌ TIDAK VALID' : '✅ OK'}</pre>
+                    </div>
+                    <p style="margin-bottom:10px;"><b>Perbaiki:</b></p>
+                    <ol style="text-align:left;padding-left:25px;line-height:1.9;">
+                        <li>Buka <code>js/config.js</code></li>
+                        <li>Isi <code>SUPABASE_URL</code> (format: <code>https://xxxx.supabase.co</code>)</li>
+                        <li>Isi <code>SUPABASE_ANON_KEY</code> (dari Supabase → Settings → API)</li>
+                        <li>Simpan file (Ctrl+S)</li>
+                        <li>Hard refresh halaman (Ctrl+Shift+R)</li>
+                    </ol>
+                    <p style="margin-top:20px;font-size:12px;color:#6b7280;">
+                        💡 Jika sudah diisi tapi masih muncul: buka DevTools → Sources → cek file <code>config.js</code> yang dimuat browser (kemungkinan cache lama).
+                    </p>
+                </div>
+            </div>`;
         return;
     }
-    LOG('✅ Config OK');
+    LOG('✅ Config valid');
 
-    // ===== UTILS =====
+    // ============ UTILS ============
     const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n || 0);
     const fdate = (s) => !s ? '-' : new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
     const toast = (msg, type = 'success') => {
         const c = document.getElementById('toast-container'); if (!c) return;
         const t = document.createElement('div'); t.className = `toast ${type}`;
         t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-circle-exclamation' : 'fa-info-circle'}"></i> ${msg}`;
-        c.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+        c.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
     };
+
     const setBtn = (btn, ld, txt = 'Loading...') => {
         if (!btn) return;
         if (ld) { btn.disabled = true; btn.dataset.orig = btn.innerHTML; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${txt}`; }
         else { btn.disabled = false; if (btn.dataset.orig) btn.innerHTML = btn.dataset.orig; }
     };
-    const withTimeout = (p, ms = 8000, l = 'op') => Promise.race([
-        p, new Promise((_, r) => setTimeout(() => r(new Error(`${l} timeout`)), ms))
-    ]);
 
-    // ===== MODAL =====
+    // Timeout wrapper yang bersih
+    const withTimeout = (promise, ms = 8000, label = 'op') => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${label} timeout setelah ${ms}ms`)), ms);
+        promise.then(
+            v => { clearTimeout(timer); resolve(v); },
+            e => { clearTimeout(timer); reject(e); }
+        );
+    });
+
     const openM = (id) => document.getElementById(id)?.classList.add('active');
     const closeM = (id) => document.getElementById(id)?.classList.remove('active');
 
-    // ===== ROUTER =====
+    // ============ ROUTER ============
     async function navigateTo(t) {
         document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -95,6 +149,7 @@ async function initApp() {
         if (menu) menu.classList.add('active');
         if (view) view.classList.add('active');
         LOG('Navigate:', t);
+
         try {
             if (t === 'dashboard') { await loadDashboard(); await initChart(); }
             else if (t === 'hotels') await loadHotels();
@@ -116,7 +171,7 @@ async function initApp() {
         LOG('✅ Router');
     }
 
-    // ===== MODALS INIT =====
+    // ============ MODALS ============
     function initModals() {
         document.querySelectorAll('[data-close]').forEach(btn => {
             btn.addEventListener('click', (e) => { e.preventDefault(); closeM(btn.getAttribute('data-close')); });
@@ -129,32 +184,42 @@ async function initApp() {
         });
     }
 
-    // ===== CHART DASHBOARD =====
+    // ============ CHART ============
     let dashChart = null, channelChart = null;
+
     async function initChart() {
         const canvas = document.getElementById('revenueChart');
         if (!canvas || typeof Chart === 'undefined') return;
         try {
-            const monthly = await withTimeout(fetchMonthlyRevenue(), 5000, 'chart');
+            const monthly = await withTimeout(fetchMonthlyRevenue(), 5000, 'monthly');
             const ctx = canvas.getContext('2d');
             const grad = ctx.createLinearGradient(0, 0, 0, 250);
-            grad.addColorStop(0, 'rgba(99,102,241,0.5)'); grad.addColorStop(1, 'rgba(99,102,241,0)');
+            grad.addColorStop(0, 'rgba(99,102,241,0.5)');
+            grad.addColorStop(1, 'rgba(99,102,241,0)');
             if (dashChart) dashChart.destroy();
             dashChart = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: monthly.length ? monthly.map(m => m.label) : ['Jan','Feb','Mar','Apr','May','Jun'],
-                    datasets: [{ label: 'Revenue', data: monthly.length ? monthly.map(m => m.value) : [0,0,0,0,0,0],
-                        borderColor: '#6366f1', backgroundColor: grad, borderWidth: 3, tension: 0.4, fill: true,
-                        pointBackgroundColor: '#fff', pointBorderColor: '#6366f1', pointBorderWidth: 2, pointRadius: 4 }]
+                    datasets: [{
+                        label: 'Revenue',
+                        data: monthly.length ? monthly.map(m => m.value) : [0,0,0,0,0,0],
+                        borderColor: '#6366f1', backgroundColor: grad,
+                        borderWidth: 3, tension: 0.4, fill: true,
+                        pointBackgroundColor: '#fff', pointBorderColor: '#6366f1',
+                        pointBorderWidth: 2, pointRadius: 4
+                    }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.05)' } } } }
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.05)' } } }
+                }
             });
-        } catch (e) { console.error(e); }
+        } catch (e) { console.error('Chart:', e); }
     }
 
-    // ===== DASHBOARD =====
+    // ============ DASHBOARD ============
     async function loadDashboard() {
         try {
             const s = await withTimeout(fetchDashboardData(), 5000, 'dash');
@@ -162,11 +227,13 @@ async function initApp() {
             const eb = document.getElementById('total-bookings'); if (eb) eb.innerText = s.totalBookings;
             const er = document.getElementById('total-revenue'); if (er) er.innerText = fmt(s.totalRevenue);
         } catch (e) { console.error(e); }
+
         try {
             const c = await withTimeout(countUnpaidCommissions(), 5000, 'badge');
             const b = document.getElementById('notif-badge');
             if (b) { if (c > 0) { b.innerText = c; b.classList.remove('hidden'); } else b.classList.add('hidden'); }
         } catch (e) {}
+
         try {
             const list = document.getElementById('unpaid-list');
             const data = await withTimeout(fetchUnpaidCommissions(3), 5000, 'unpaid');
@@ -178,6 +245,7 @@ async function initApp() {
                     <span class="tag red">${fmt(i.commission_amount)}</span></div>`).join('');
             }
         } catch (e) {}
+
         try {
             const list = document.getElementById('recent-activity');
             const data = await withTimeout(fetchRecentActivity(), 5000, 'act');
@@ -198,23 +266,24 @@ async function initApp() {
         } catch (e) {}
     }
 
-    // ===== HOTELS =====
+    // ============ HOTELS ============
     async function loadHotels() {
         const tbody = document.getElementById('hotels-table-body'); if (!tbody) return;
         tbody.innerHTML = `<tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;margin:10px 0;"></div></td></tr>`;
         try {
             const hotels = await withTimeout(fetchHotels(), 5000, 'hotels');
             if (hotels.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray" style="padding:40px;">Belum ada hotel.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-gray" style="padding:40px;">Belum ada hotel. Klik "Add Hotel".</td></tr>`;
                 return;
             }
             tbody.innerHTML = hotels.map(h => `<tr>
                 <td><b>${h.name}</b></td><td>${h.owner_phone || '-'}</td>
                 <td>${h.address || '-'}</td><td><span class="tag green">Active</span></td></tr>`).join('');
-        } catch (e) { tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="color:#ef4444;">${e.message}</td></tr>`; }
+        } catch (e) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="color:#ef4444;">${e.message}</td></tr>`;
+        }
     }
 
-    // ===== ADD HOTEL FORM =====
     function initAddHotelForm() {
         const btn = document.getElementById('btn-add-hotel');
         const form = document.getElementById('form-add-hotel');
@@ -224,15 +293,22 @@ async function initApp() {
             const sb = document.getElementById('btn-submit-hotel'); setBtn(sb, true);
             try {
                 const fd = new FormData(form);
-                await withTimeout(createHotel({ name: fd.get('name'), owner_phone: fd.get('owner_phone'), address: fd.get('address') }), 10000, 'create');
-                toast('Hotel ditambahkan!', 'success'); closeM('modal-add-hotel');
-                await loadHotels(); await loadDashboard(); await initChart();
+                await withTimeout(createHotel({
+                    name: fd.get('name'),
+                    owner_phone: fd.get('owner_phone'),
+                    address: fd.get('address')
+                }), 10000, 'create');
+                toast('Hotel ditambahkan!', 'success');
+                closeM('modal-add-hotel');
+                await loadHotels();
+                await loadDashboard();
+                await initChart();
             } catch (err) { toast('Gagal: ' + err.message, 'error'); }
             finally { setBtn(sb, false); }
         });
     }
 
-    // ===== UNPAID MODAL =====
+    // ============ UNPAID MODAL ============
     async function openUnpaid() {
         openM('modal-unpaid');
         const tb = document.getElementById('all-unpaid-body'); if (!tb) return;
@@ -246,15 +322,13 @@ async function initApp() {
         } catch (e) { tb.innerHTML = `<tr><td colspan="4" class="text-center" style="color:#ef4444;">${e.message}</td></tr>`; }
     }
 
-    // ===== ANALYTICS =====
+    // ============ ANALYTICS ============
     async function loadAnalytics() {
-        LOG('Loading analytics...');
         try {
             const kpi = await withTimeout(calculateKPI(), 8000, 'kpi');
             const eo = document.getElementById('kpi-occupancy'); if (eo) eo.innerText = kpi.occupancy + '%';
             const ea = document.getElementById('kpi-adr'); if (ea) ea.innerText = fmt(kpi.adr);
             const er = document.getElementById('kpi-revpar'); if (er) er.innerText = fmt(kpi.revpar);
-            LOG('KPI loaded:', kpi);
         } catch (e) { console.error('KPI:', e); }
 
         const canvas = document.getElementById('channelChart');
@@ -280,13 +354,11 @@ async function initApp() {
                     scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(0,0,0,0.05)' } } }
                 }
             });
-            LOG('Channel chart OK');
         } catch (e) { console.error('Channel chart:', e); }
     }
 
-    // ===== TEAMS =====
+    // ============ TEAMS ============
     async function loadTeams() {
-        LOG('Loading teams...');
         const tb = document.getElementById('staff-table-body'); if (!tb) return;
         tb.innerHTML = `<tr><td colspan="6" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>`;
         try {
@@ -296,10 +368,10 @@ async function initApp() {
                 return;
             }
             tb.innerHTML = staff.map(s => {
-                const roleClass = `role-${s.role || 'staff'}`;
+                const rc = `role-${s.role || 'staff'}`;
                 return `<tr>
                     <td><b>${s.name}</b></td>
-                    <td><span class="tag ${roleClass}">${(s.role || 'staff').toUpperCase()}</span></td>
+                    <td><span class="tag ${rc}">${(s.role || 'staff').toUpperCase()}</span></td>
                     <td>${s.hotels?.name || '<i class="text-gray">Pusat</i>'}</td>
                     <td>${s.email || s.phone || '-'}</td>
                     <td>${s.is_active ? '<span class="tag green">Active</span>' : '<span class="tag red">Inactive</span>'}</td>
@@ -314,14 +386,11 @@ async function initApp() {
         const form = document.getElementById('form-add-staff');
         if (btn) btn.addEventListener('click', async () => {
             form?.reset();
-            // Populate hotel dropdown
             try {
                 const hotels = await fetchHotels();
                 const sel = document.getElementById('staff-hotel-select');
-                if (sel) {
-                    sel.innerHTML = '<option value="">- Pusat (Semua) -</option>' +
-                        hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
-                }
+                if (sel) sel.innerHTML = '<option value="">- Pusat (Semua) -</option>' +
+                    hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
             } catch (e) {}
             openM('modal-add-staff');
         });
@@ -335,40 +404,38 @@ async function initApp() {
                     phone: fd.get('phone'), role: fd.get('role'),
                     hotel_id: fd.get('hotel_id') || null
                 }), 10000, 'staff');
-                toast('Staff ditambahkan!', 'success'); closeM('modal-add-staff');
+                toast('Staff ditambahkan!', 'success');
+                closeM('modal-add-staff');
                 await loadTeams();
             } catch (err) { toast('Gagal: ' + err.message, 'error'); }
             finally { setBtn(sb, false); }
         });
 
-        // Delete handler (event delegation)
         document.getElementById('staff-table-body')?.addEventListener('click', async (e) => {
             const btn = e.target.closest('[data-staff-id]');
             if (!btn) return;
             if (!confirm('Hapus staff ini?')) return;
             try {
                 await deleteStaff(btn.dataset.staffId);
-                toast('Staff dihapus', 'success'); await loadTeams();
+                toast('Staff dihapus', 'success');
+                await loadTeams();
             } catch (err) { toast('Gagal: ' + err.message, 'error'); }
         });
     }
 
-    // ===== REPORTS =====
+    // ============ REPORTS ============
     let cachedReports = [];
 
     async function populateReportFilters() {
         try {
             const hotels = await fetchHotels();
             const sel = document.getElementById('report-hotel');
-            if (sel) {
-                sel.innerHTML = '<option value="">Semua Hotel</option>' +
-                    hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
-            }
+            if (sel) sel.innerHTML = '<option value="">Semua Hotel</option>' +
+                hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
         } catch (e) {}
     }
 
     async function loadReports() {
-        LOG('Loading reports...');
         const tb = document.getElementById('report-table-body'); if (!tb) return;
         tb.innerHTML = `<tr><td colspan="7" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>`;
 
@@ -397,7 +464,6 @@ async function initApp() {
             const totCom = cachedReports.reduce((s, r) => s + Number(r.commission_amount || 0), 0);
             const sum = document.getElementById('report-summary');
             if (sum) sum.innerHTML = `<b>${cachedReports.length}</b> transaksi • Total: <b>${fmt(totRev)}</b> • Komisi: <b>${fmt(totCom)}</b>`;
-            LOG('Reports loaded:', cachedReports.length);
         } catch (e) { tb.innerHTML = `<tr><td colspan="7" class="text-center" style="color:#ef4444;">${e.message}</td></tr>`; }
     }
 
@@ -426,9 +492,8 @@ async function initApp() {
         });
     }
 
-    // ===== SETTINGS =====
+    // ============ SETTINGS ============
     async function loadSettings() {
-        LOG('Loading settings...');
         try {
             const org = await withTimeout(getDefaultOrganization(), 5000, 'org');
             if (org) {
@@ -441,18 +506,16 @@ async function initApp() {
             const channels = await withTimeout(fetchChannels(), 5000, 'channels');
             const list = document.getElementById('channels-list');
             if (list) {
-                if (channels.length === 0) {
-                    list.innerHTML = '<p class="text-gray" style="font-size:12px;">Belum ada channel.</p>';
-                } else {
+                if (channels.length === 0) list.innerHTML = '<p class="text-gray" style="font-size:12px;">Belum ada channel.</p>';
+                else {
                     list.innerHTML = channels.map(c => `
                         <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.05);">
-                            <div><b style="font-size:14px;">${c.name}</b></div>
+                            <b style="font-size:14px;">${c.name}</b>
                             <label class="switch">
                                 <input type="checkbox" ${c.is_active ? 'checked' : ''} data-ch-id="${c.id}">
                                 <span class="slider"></span>
                             </label>
-                        </div>
-                    `).join('');
+                        </div>`).join('');
                     list.querySelectorAll('input[data-ch-id]').forEach(cb => {
                         cb.addEventListener('change', async () => {
                             try {
@@ -465,7 +528,6 @@ async function initApp() {
             }
         } catch (e) { console.error(e); }
 
-        // WhatsApp token dari localStorage
         const waToken = localStorage.getItem('freedom_wa_token');
         const waInput = document.getElementById('setting-wa-token');
         if (waInput && waToken) waInput.value = waToken;
@@ -488,11 +550,11 @@ async function initApp() {
             const token = document.getElementById('setting-wa-token')?.value.trim();
             if (!token) { toast('Token kosong', 'error'); return; }
             localStorage.setItem('freedom_wa_token', token);
-            toast('Token WhatsApp tersimpan di browser', 'success');
+            toast('Token WhatsApp tersimpan', 'success');
         });
     }
 
-    // ===== SEARCH =====
+    // ============ SEARCH ============
     function initSearch() {
         const input = document.getElementById('global-search'); if (!input) return;
         input.addEventListener('input', (e) => {
@@ -503,7 +565,7 @@ async function initApp() {
         });
     }
 
-    // ===== REALTIME =====
+    // ============ REALTIME ============
     function initRealtime() {
         try {
             subscribeToReservations(() => {
@@ -512,11 +574,11 @@ async function initApp() {
             subscribeToHotels(() => {
                 if (document.getElementById('view-hotels')?.classList.contains('active')) loadHotels();
             });
-            LOG('✅ Realtime');
+            LOG('✅ Realtime subscribed');
         } catch (e) { console.warn(e); }
     }
 
-    // ===== INIT ALL =====
+    // ============ INIT ALL ============
     LOG('Wiring handlers...');
     initRouter();
     initModals();
@@ -530,7 +592,7 @@ async function initApp() {
     document.getElementById('btn-view-all-unpaid')?.addEventListener('click', openUnpaid);
     document.getElementById('btn-notif')?.addEventListener('click', openUnpaid);
 
-    LOG('Loading initial data...');
+    LOG('Loading data...');
     await loadDashboard();
     await initChart();
 
