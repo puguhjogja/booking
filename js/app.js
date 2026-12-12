@@ -75,23 +75,68 @@ async function initApp() {
         subscribeToReservations, subscribeToHotels
     } = dbModule;
 
-    // Cek config
-    const bad = !SUPABASE_URL || SUPABASE_URL.includes('PROJECT-ID') || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.length < 50;
-    if (bad) {
-        LOG('❌ Config belum diisi - menampilkan setup screen');
+        // ============= CEK CONFIG (LEBIH CERDAS + DIAGNOSTIK) =============
+    LOG('📋 Config yang terbaca:', {
+        url: SUPABASE_URL,
+        url_tipe: typeof SUPABASE_URL,
+        url_panjang: SUPABASE_URL?.length,
+        url_diawali_https: SUPABASE_URL?.startsWith('https://'),
+        key_tipe: typeof SUPABASE_ANON_KEY,
+        key_panjang: SUPABASE_ANON_KEY?.length,
+        key_prefix: SUPABASE_ANON_KEY?.substring(0, 25) + '...'
+    });
+
+    // Validasi LENIENT — hanya tolak jika benar-benar placeholder/kosong
+    const urlBad = !SUPABASE_URL 
+        || typeof SUPABASE_URL !== 'string'
+        || SUPABASE_URL.trim() === ''
+        || SUPABASE_URL.includes('PROJECT-ID-ANDA')
+        || SUPABASE_URL.includes('xxxxx')
+        || !SUPABASE_URL.startsWith('http');
+    
+    const keyBad = !SUPABASE_ANON_KEY
+        || typeof SUPABASE_ANON_KEY !== 'string'
+        || SUPABASE_ANON_KEY.trim() === ''
+        || SUPABASE_ANON_KEY.startsWith('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.....')
+        || SUPABASE_ANON_KEY.length < 20;  // ← diturunkan dari 50 ke 20
+
+    if (urlBad || keyBad) {
+        LOG('❌ Config invalid. Alasan:');
+        if (urlBad) LOG('   → SUPABASE_URL bermasalah. Nilai saat ini:', JSON.stringify(SUPABASE_URL));
+        if (keyBad) LOG('   → SUPABASE_ANON_KEY bermasalah. Panjang saat ini:', SUPABASE_ANON_KEY?.length, 'Prefix:', SUPABASE_ANON_KEY?.substring(0, 30));
+        
         document.body.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:#e0eafc;font-family:sans-serif;">
-                <div style="max-width:600px;background:white;padding:40px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
+                <div style="max-width:700px;background:white;padding:40px;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
                     <h2 style="color:#ef4444;margin-bottom:20px;">⚠️ Setup Diperlukan</h2>
-                    <p style="margin-bottom:15px;">Buka file <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">js/config.js</code> dan isi:</p>
-                    <ol style="text-align:left;margin-bottom:20px;padding-left:25px;line-height:1.9;">
-                        <li>Buka <a href="https://supabase.com/dashboard" target="_blank">Supabase Dashboard</a></li>
-                        <li>Pilih project → <b>Settings</b> → <b>API</b></li>
-                        <li>Copy <b>Project URL</b> → tempel ke <code>SUPABASE_URL</code></li>
-                        <li>Copy <b>anon public</b> key → tempel ke <code>SUPABASE_ANON_KEY</code></li>
-                        <li>Simpan file, lalu refresh halaman ini</li>
+                    
+                    <div style="background:#fef2f2;border:1px solid #fecaca;padding:15px;border-radius:8px;margin-bottom:20px;">
+                        <b>Nilai yang terbaca dari config.js:</b>
+                        <pre style="margin-top:10px;font-size:12px;overflow:auto;white-space:pre-wrap;">SUPABASE_URL = ${JSON.stringify(SUPABASE_URL)}
+   → Tipe: ${typeof SUPABASE_URL}, Panjang: ${SUPABASE_URL?.length || 0}
+
+SUPABASE_ANON_KEY = ${SUPABASE_ANON_KEY ? SUPABASE_ANON_KEY.substring(0, 30) + '...' : '(kosong)'}
+   → Tipe: ${typeof SUPABASE_ANON_KEY}, Panjang: ${SUPABASE_ANON_KEY?.length || 0}</pre>
+                    </div>
+                    
+                    <p style="margin-bottom:10px;"><b>Masalah yang terdeteksi:</b></p>
+                    <ul style="text-align:left;padding-left:25px;margin-bottom:20px;line-height:1.8;color:#dc2626;">
+                        ${urlBad ? '<li>SUPABASE_URL tidak valid (kosong, bukan diawali <code>http</code>, atau masih placeholder)</li>' : ''}
+                        ${keyBad ? '<li>SUPABASE_ANON_KEY tidak valid (kosong atau terlalu pendek)</li>' : ''}
+                    </ul>
+                    
+                    <p style="margin-bottom:10px;"><b>Perbaiki:</b></p>
+                    <ol style="text-align:left;padding-left:25px;line-height:1.9;">
+                        <li>Buka <code>js/config.js</code> di editor</li>
+                        <li>Pastikan ada kata <code>export</code>: <code>export const SUPABASE_URL = "..."</code></li>
+                        <li>Ambil nilai dari <a href="https://supabase.com/dashboard" target="_blank" style="color:#6366f1;">Supabase Dashboard → Settings → API</a></li>
+                        <li>Simpan file (Ctrl+S)</li>
+                        <li><b>Hard refresh halaman ini</b> (Ctrl+Shift+R) atau buka di Incognito</li>
                     </ol>
-                    <p style="font-size:12px;color:#6b7280;">URL harus berformat: <code>https://xxxxx.supabase.co</code></p>
+                    
+                    <p style="margin-top:20px;font-size:12px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:15px;">
+                        💡 <b>Tips:</b> Buka DevTools (F12) → tab Sources → cari <code>config.js</code> → pastikan isi yang dimuat adalah yang terbaru (bukan cache lama).
+                    </p>
                 </div>
             </div>`;
         return;
