@@ -214,3 +214,54 @@ body { background: var(--bg-gradient); color: var(--text-main); min-height: 100v
     .header-actions { width: 100%; justify-content: space-between; }
     .search-box { width: 100%; }
 }
+/* ===== TOGGLE SWITCH ===== */
+.switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc; transition: .3s; border-radius: 24px;
+}
+.slider:before {
+    position: absolute; content: ""; height: 18px; width: 18px;
+    left: 3px; bottom: 3px; background-color: white;
+    transition: .3s; border-radius: 50%;
+}
+.switch input:checked + .slider { background-color: #10b981; }
+.switch input:checked + .slider:before { transform: translateX(22px); }
+
+/* ===== ICON DANGER BUTTON ===== */
+.btn-icon-danger {
+    background: #fee2e2; color: #ef4444; border: none; padding: 8px 10px;
+    border-radius: 8px; cursor: pointer; transition: 0.2s;
+}
+.btn-icon-danger:hover { background: #ef4444; color: white; }
+
+/* ===== ROLE TAG COLORS ===== */
+.tag.role-owner { background: #ede9fe; color: #8b5cf6; }
+.tag.role-manager { background: #dbeafe; color: #3b82f6; }
+.tag.role-frontdesk { background: #fef3c7; color: #f59e0b; }
+.tag.role-housekeeping { background: #fce7f3; color: #ec4899; }
+.tag.role-staff { background: #e5e7eb; color: #6b7280; }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+    .sidebar, .topbar, .header-actions, .menu,
+    .btn-primary, .btn-secondary, .modal, #toast-container,
+    .card-header button, .card:has(#btn-apply-filter) {
+        display: none !important;
+    }
+    body, .app-container, .main-content { background: white !important; padding: 0 !important; margin: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #ddd !important; page-break-inside: avoid; }
+    .data-table th, .data-table td { font-size: 11px; padding: 6px; }
+    #report-summary { display: block !important; font-size: 12px; margin-top: 10px; }
+    .view { display: none !important; }
+    .view.active { display: block !important; }
+}
+
+/* ===== FORM SELECT ===== */
+.form-group select {
+    width: 100%; padding: 12px 14px; border: 1px solid #e5e7eb;
+    border-radius: 10px; font-family: inherit; font-size: 14px;
+    outline: none; transition: 0.2s; background: #f9fafb;
+}
+.form-group select:focus { border-color: var(--primary); background: white; }
