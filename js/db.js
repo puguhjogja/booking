@@ -4,6 +4,8 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// ... (fungsi fetchDashboardData, fetchUnpaidCommissions, fetchRecentActivity tetap sama) ...
+
 export async function fetchDashboardData() {
     try {
         const { count: hotelCount, error: hError } = await supabase
@@ -36,10 +38,7 @@ export async function fetchUnpaidCommissions() {
         .eq('payment_status', 'UNPAID')
         .limit(3);
 
-    if (error) {
-        console.error(error);
-        return [];
-    }
+    if (error) { console.error(error); return []; }
     return data || [];
 }
 
@@ -53,9 +52,17 @@ export async function fetchRecentActivity() {
         .order('created_at', { ascending: false })
         .limit(3);
 
-    if (error) {
-        console.error(error);
-        return [];
-    }
+    if (error) { console.error(error); return []; }
+    return data || [];
+}
+
+// FUNGSI BARU: Mengambil daftar hotel
+export async function fetchHotels() {
+    const { data, error } = await supabase
+        .from('hotels')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) { console.error("Error fetching hotels:", error); return []; }
     return data || [];
 }
