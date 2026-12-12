@@ -11,7 +11,6 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
@@ -21,7 +20,6 @@
                 </div>
             </div>
             <nav class="menu">
-                <!-- PERBAIKAN: Menambahkan data-target untuk navigasi -->
                 <a href="#" class="menu-item active" data-target="dashboard"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
                 <a href="#" class="menu-item" data-target="hotels"><i class="fa-solid fa-building"></i> <span>Hotels</span></a>
                 <a href="#" class="menu-item" data-target="analytics"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
@@ -31,7 +29,6 @@
             </nav>
         </aside>
 
-        <!-- MAIN CONTENT -->
         <main class="main-content">
             <header class="topbar">
                 <div class="user-info">
@@ -44,64 +41,41 @@
                 <div class="header-actions">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search...">
+                        <input type="text" id="global-search" placeholder="Cari hotel, tamu...">
                     </div>
-                    <button class="icon-btn notification">
+                    <button class="icon-btn notification" id="btn-notif">
                         <i class="fa-regular fa-bell"></i>
-                        <span class="badge" id="notif-badge">3</span>
+                        <span class="badge" id="notif-badge">0</span>
                     </button>
                 </div>
             </header>
 
-            <!-- ========================================== -->
-            <!-- VIEW 1: DASHBOARD -->
-            <!-- ========================================== -->
+            <!-- VIEW: DASHBOARD -->
             <section id="view-dashboard" class="view active">
                 <section class="stats-grid">
                     <div class="card stat-card">
-                        <div class="stat-header">
-                            <span>Active Hotels</span>
-                            <i class="fa-solid fa-building text-blue"></i>
-                        </div>
-                        <div class="stat-value">
-                            <h3 id="total-hotels">0</h3>
-                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 8%</span>
-                        </div>
+                        <div class="stat-header"><span>Active Hotels</span><i class="fa-solid fa-building text-blue"></i></div>
+                        <div class="stat-value"><h3 id="total-hotels">0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
                     </div>
                     <div class="card stat-card">
-                        <div class="stat-header">
-                            <span>Total Bookings</span>
-                            <i class="fa-solid fa-calendar-check text-purple"></i>
-                        </div>
-                        <div class="stat-value">
-                            <h3 id="total-bookings">0</h3>
-                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 12%</span>
-                        </div>
+                        <div class="stat-header"><span>Total Bookings</span><i class="fa-solid fa-calendar-check text-purple"></i></div>
+                        <div class="stat-value"><h3 id="total-bookings">0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
                     </div>
                     <div class="card stat-card">
-                        <div class="stat-header">
-                            <span>Total Revenue</span>
-                            <i class="fa-solid fa-money-bill-wave text-green"></i>
-                        </div>
-                        <div class="stat-value">
-                            <h3 id="total-revenue">Rp 0</h3>
-                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 5%</span>
-                        </div>
+                        <div class="stat-header"><span>Total Revenue</span><i class="fa-solid fa-money-bill-wave text-green"></i></div>
+                        <div class="stat-value"><h3 id="total-revenue">Rp 0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
                     </div>
                 </section>
 
                 <section class="middle-grid">
                     <div class="card chart-card">
                         <div class="card-header">
-                            <h3>Revenue Overview</h3>
+                            <h3>Revenue Overview (6 Bulan)</h3>
                             <div class="legend">
-                                <span><span class="dot blue"></span> Revenue</span>
-                                <span><span class="dot purple"></span> Target</span>
+                                <span><span class="dot blue"></span> Revenue (Juta Rp)</span>
                             </div>
                         </div>
-                        <div class="chart-container">
-                            <canvas id="revenueChart"></canvas>
-                        </div>
+                        <div class="chart-container"><canvas id="revenueChart"></canvas></div>
                     </div>
 
                     <div class="card list-card">
@@ -111,115 +85,138 @@
                         </div>
                         <div class="list-content" id="unpaid-list">
                             <div class="skeleton-loading"></div>
-                            <div class="skeleton-loading"></div>
                         </div>
-                        <button class="btn-primary">View All</button>
+                        <button class="btn-primary" id="btn-view-all-unpaid">View All</button>
                     </div>
                 </section>
 
                 <section class="bottom-grid">
                     <div class="card activity-card">
-                        <div class="card-header">
-                            <h3>Recent Activity</h3>
-                        </div>
+                        <div class="card-header"><h3>Recent Activity</h3></div>
                         <div class="activity-list" id="recent-activity">
-                            <div class="skeleton-loading"></div>
                             <div class="skeleton-loading"></div>
                         </div>
                     </div>
-
                     <div class="card team-card">
-                        <div class="card-header">
-                            <h3>Team Members</h3>
-                        </div>
+                        <div class="card-header"><h3>Team Members</h3></div>
                         <div class="team-list">
                             <div class="team-item">
                                 <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
-                                <div class="team-info">
-                                    <h4>Sarah Chen</h4>
-                                    <p><span class="status-dot"></span> Online</p>
-                                </div>
+                                <div class="team-info"><h4>Sarah Chen</h4><p><span class="status-dot"></span> Online</p></div>
                             </div>
                             <div class="team-item">
                                 <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
-                                <div class="team-info">
-                                    <h4>Nather Naines</h4>
-                                    <p><span class="status-dot"></span> Online</p>
-                                </div>
+                                <div class="team-info"><h4>Nather Naines</h4><p><span class="status-dot"></span> Online</p></div>
                             </div>
                             <div class="team-item">
                                 <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
-                                <div class="team-info">
-                                    <h4>Astra Hember</h4>
-                                    <p><span class="status-dot"></span> Online</p>
-                                </div>
+                                <div class="team-info"><h4>Astra Hember</h4><p><span class="status-dot"></span> Online</p></div>
                             </div>
                         </div>
                     </div>
                 </section>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW 2: HOTELS -->
-            <!-- ========================================== -->
+            <!-- VIEW: HOTELS -->
             <section id="view-hotels" class="view">
                 <div class="card">
                     <div class="card-header">
                         <h3>Hotel Branches</h3>
-                        <button class="btn-primary" style="width: auto; padding: 8px 16px;"><i class="fa-solid fa-plus"></i> Add Hotel</button>
+                        <button class="btn-primary" id="btn-add-hotel" style="width:auto;padding:10px 18px;">
+                            <i class="fa-solid fa-plus"></i> Add Hotel
+                        </button>
                     </div>
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead>
-                                <tr>
-                                    <th>Hotel Name</th>
-                                    <th>Owner Phone</th>
-                                    <th>Address</th>
-                                    <th>Status</th>
-                                </tr>
+                                <tr><th>Hotel Name</th><th>Owner Phone</th><th>Address</th><th>Status</th></tr>
                             </thead>
                             <tbody id="hotels-table-body">
-                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height: 20px; margin: 10px 0;"></div></td></tr>
-                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height: 20px; margin: 10px 0;"></div></td></tr>
+                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;margin:10px 0;"></div></td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW LAINNYA (Placeholder) -->
-            <!-- ========================================== -->
+            <!-- VIEW: ANALYTICS, TEAMS, REPORTS, SETTINGS -->
             <section id="view-analytics" class="view">
                 <div class="card">
                     <h3>Analytics & Reports</h3>
-                    <p class="text-gray" style="margin-top: 10px;">Fitur grafik performa OTA sedang dalam pengembangan.</p>
+                    <p class="text-gray" style="margin-top:10px;">Modul analitik mendalam sedang dikembangkan.</p>
                 </div>
             </section>
-            
             <section id="view-teams" class="view">
                 <div class="card">
                     <h3>Teams Management</h3>
-                    <p class="text-gray" style="margin-top: 10px;">Kelola staf dan akses hotel di sini.</p>
+                    <p class="text-gray" style="margin-top:10px;">Kelola staf dan hak akses.</p>
                 </div>
             </section>
-
             <section id="view-reports" class="view">
                 <div class="card">
                     <h3>Financial Reports</h3>
-                    <p class="text-gray" style="margin-top: 10px;">Cetak PDF / CSV Laporan Keuangan.</p>
+                    <p class="text-gray" style="margin-top:10px;">Laporan harian/bulanan (PDF/CSV).</p>
                 </div>
             </section>
-
             <section id="view-settings" class="view">
                 <div class="card">
-                    <h3>Application Settings</h3>
-                    <p class="text-gray" style="margin-top: 10px;">Pengaturan Komisi Pusat dan Integrasi API.</p>
+                    <h3>Settings</h3>
+                    <p class="text-gray" style="margin-top:10px;">Konfigurasi komisi & API OTA.</p>
                 </div>
             </section>
-
         </main>
     </div>
+
+    <!-- ============ MODAL: ADD HOTEL ============ -->
+    <div id="modal-add-hotel" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Hotel</h3>
+                <button class="modal-close" data-close="modal-add-hotel">&times;</button>
+            </div>
+            <form id="form-add-hotel">
+                <div class="form-group">
+                    <label>Hotel Name <span class="required">*</span></label>
+                    <input type="text" name="name" required placeholder="Contoh: Grand Jaya Hotel">
+                </div>
+                <div class="form-group">
+                    <label>Owner Phone (WhatsApp)</label>
+                    <input type="tel" name="owner_phone" placeholder="6281234567890">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea name="address" rows="3" placeholder="Jl. Contoh No. 123, Jakarta"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" data-close="modal-add-hotel">Cancel</button>
+                    <button type="submit" class="btn-primary" id="btn-submit-hotel">Save Hotel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============ MODAL: UNPAID ============ -->
+    <div id="modal-unpaid" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>All Unpaid Commissions</h3>
+                <button class="modal-close" data-close="modal-unpaid">&times;</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Hotel</th><th>Guest</th><th>Date</th><th>Commission</th></tr>
+                    </thead>
+                    <tbody id="all-unpaid-body">
+                        <tr><td colspan="4" class="text-center text-gray">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ TOAST CONTAINER ============ -->
+    <div id="toast-container"></div>
 
     <script type="module" src="js/app.js"></script>
 </body>
