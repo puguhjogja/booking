@@ -8,5 +8,5 @@
 // 5. Copy "anon public" key → SUPABASE_ANON_KEY
 // ============================================
 
-export const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-export const SUPABASE_ANON_KEY = "YOUR-ANON-KEY-HERE";
+export const SUPABASE_URL = "https://trlhwizhvmclcnrrtmix.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_Dk6R1HQAVvk240qzx-9SdA_v9pL9z8g";
