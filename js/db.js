@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// ===== DASHBOARD =====
+// ============ DASHBOARD ============
 export async function fetchDashboardData() {
     try {
         const { count: hotelCount } = await supabase.from('hotels').select('*', { count: 'exact', head: true });
@@ -63,7 +63,7 @@ export async function fetchRecentActivity() {
     } catch (e) { console.error(e); return []; }
 }
 
-// ===== HOTELS =====
+// ============ HOTELS ============
 export async function fetchHotels() {
     try {
         const { data } = await supabase.from('hotels').select('*').order('created_at', { ascending: false });
@@ -74,7 +74,7 @@ export async function fetchHotels() {
 export async function getDefaultOrganization() {
     try {
         const { data } = await supabase.from('organizations').select('*').limit(1);
-        return (data && data.length > 0) ? data[0] : null;
+        return (data && data.length) ? data[0] : null;
     } catch (e) { return null; }
 }
 
@@ -94,10 +94,10 @@ export async function createHotel({ name, owner_phone, address }) {
     return data;
 }
 
-// ===== ANALYTICS =====
+// ============ ANALYTICS ============
 export async function fetchChannelPerformance() {
     try {
-        const { data } = await supabase.from('reservations').select('total_price, channel_id, channels(name)');
+        const { data } = await supabase.from('reservations').select('total_price, channels(name)');
         const map = {};
         (data || []).forEach(r => {
             const name = r.channels?.name || 'Direct';
@@ -111,10 +111,7 @@ export async function fetchChannelPerformance() {
 
 export async function calculateKPI() {
     try {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        const cutoff = thirtyDaysAgo.toISOString().slice(0, 10);
-
+        const cutoff = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
         const { data: reservations } = await supabase.from('reservations')
             .select('total_price, check_in, check_out, status')
             .gte('check_in', cutoff).neq('status', 'CANCELLED');
@@ -126,19 +123,19 @@ export async function calculateKPI() {
         const totalRev = (reservations || []).reduce((s, r) => s + Number(r.total_price || 0), 0);
         const roomNights = (reservations || []).reduce((s, r) => {
             if (!r.check_in || !r.check_out) return s;
-            const days = Math.max(1, Math.ceil((new Date(r.check_out) - new Date(r.check_in)) / 86400000));
-            return s + days;
+            return s + Math.max(1, Math.ceil((new Date(r.check_out) - new Date(r.check_in)) / 86400000));
         }, 0);
 
-        const occupancy = availableNights > 0 ? (roomNights / availableNights * 100) : 0;
-        const adr = roomNights > 0 ? (totalRev / roomNights) : 0;
-        const revpar = availableNights > 0 ? (totalRev / availableNights) : 0;
-
-        return { occupancy: occupancy.toFixed(1), adr, revpar, totalRev, roomNights, totalRooms };
+        return {
+            occupancy: availableNights > 0 ? (roomNights / availableNights * 100).toFixed(1) : '0.0',
+            adr: roomNights > 0 ? totalRev / roomNights : 0,
+            revpar: availableNights > 0 ? totalRev / availableNights : 0,
+            totalRev, roomNights, totalRooms
+        };
     } catch (e) { console.error(e); return { occupancy: '0.0', adr: 0, revpar: 0, totalRev: 0, roomNights: 0, totalRooms: 0 }; }
 }
 
-// ===== TEAMS / STAFF =====
+// ============ TEAMS / STAFF ============
 export async function fetchStaff() {
     try {
         const { data } = await supabase.from('staff').select('*, hotels(name)').order('created_at', { ascending: false });
@@ -164,7 +161,7 @@ export async function deleteStaff(id) {
     return true;
 }
 
-// ===== REPORTS =====
+// ============ REPORTS ============
 export async function fetchFinancialReport({ startDate, endDate, hotelId } = {}) {
     try {
         let q = supabase.from('reservations')
@@ -179,7 +176,7 @@ export async function fetchFinancialReport({ startDate, endDate, hotelId } = {})
     } catch (e) { console.error(e); return []; }
 }
 
-// ===== SETTINGS =====
+// ============ SETTINGS ============
 export async function updateCommission(pct) {
     const org = await getDefaultOrganization();
     if (!org) throw new Error('Organisasi pusat tidak ditemukan.');
@@ -200,7 +197,7 @@ export async function toggleChannel(id, active) {
     if (error) throw new Error(error.message);
 }
 
-// ===== REALTIME =====
+// ============ REALTIME ============
 export function subscribeToReservations(cb) {
     try {
         return supabase.channel('res-realtime')
