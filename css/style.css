@@ -39,6 +39,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 40px;
+    transition: all 0.3s ease;
 }
 
 .brand {
@@ -179,6 +180,8 @@ body {
 .text-blue { color: #3b82f6; }
 .text-purple { color: #8b5cf6; }
 .text-green { color: #10b981; }
+.text-gray { color: #9ca3af; }
+.text-center { text-align: center; }
 
 /* MIDDLE GRID */
 .middle-grid {
@@ -195,7 +198,8 @@ body {
 .dot.blue { background: #3b82f6; }
 .dot.purple { background: #8b5cf6; }
 
-.chart-container { height: 250px; width: 100%; }
+/* PERBAIKAN: Chart container perlu relative */
+.chart-container { height: 250px; width: 100%; position: relative; }
 
 /* LIST / UNPAID */
 .list-content { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
@@ -207,7 +211,6 @@ body {
 .list-details p { font-size: 12px; color: var(--text-muted); }
 .tag { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
 .tag.red { background: #fee2e2; color: #ef4444; }
-.tag.orange { background: #ffedd5; color: #f97316; }
 
 .btn-primary {
     width: 100%;
@@ -231,12 +234,12 @@ body {
 
 .activity-list { display: flex; flex-direction: column; gap: 20px; }
 .activity-item { display: flex; align-items: center; gap: 15px; }
-.activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;}
 .activity-icon.blue { background: #dbeafe; color: #3b82f6; }
 .activity-icon.purple { background: #ede9fe; color: #8b5cf6; }
 .activity-icon.orange { background: #ffedd5; color: #f97316; }
 .activity-text { flex: 1; font-size: 14px; }
-.activity-time { font-size: 12px; color: var(--text-muted); }
+.activity-time { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 
 .team-list { display: flex; flex-direction: column; gap: 20px; }
 .team-item { display: flex; align-items: center; gap: 15px; }
@@ -266,8 +269,9 @@ body {
 @media (max-width: 768px) {
     .app-container { flex-direction: column; height: auto; }
     .sidebar { width: 100%; flex-direction: row; justify-content: space-between; padding: 15px; align-items: center; }
-    .menu { flex-direction: row; overflow-x: auto; }
-    .menu-item span { display: none; }
+    .menu { flex-direction: row; overflow-x: auto; gap: 5px;}
+    .menu-item span { display: none; } /* Teks disembunyikan, hanya icon */
+    .menu-item { padding: 10px; }
     .stats-grid { grid-template-columns: 1fr; }
     .main-content { padding: 20px; }
     .topbar { flex-direction: column; gap: 15px; align-items: flex-start; }
