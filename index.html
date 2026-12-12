@@ -5,11 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FREEDOM-MULTI | Dashboard</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -24,18 +21,18 @@
                 </div>
             </div>
             <nav class="menu">
-                <a href="#" class="menu-item active"><i class="fa-solid fa-border-all"></i> Dashboard</a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-building"></i> Hotels</a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-chart-line"></i> Analytics</a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-users"></i> Teams</a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Reports</a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+                <!-- PERBAIKAN: Menambahkan <span> untuk responsive text hide -->
+                <a href="#" class="menu-item active"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-building"></i> <span>Hotels</span></a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-users"></i> <span>Teams</span></a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-file-invoice"></i> <span>Reports</span></a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
             </nav>
         </aside>
 
         <!-- MAIN CONTENT -->
         <main class="main-content">
-            <!-- HEADER -->
             <header class="topbar">
                 <div class="user-info">
                     <img src="https://i.pravatar.cc/150?img=32" alt="Admin" class="avatar">
@@ -56,7 +53,6 @@
                 </div>
             </header>
 
-            <!-- STATS CARDS -->
             <section class="stats-grid">
                 <div class="card stat-card">
                     <div class="stat-header">
@@ -90,9 +86,7 @@
                 </div>
             </section>
 
-            <!-- MIDDLE SECTION -->
             <section class="middle-grid">
-                <!-- CHART CARD -->
                 <div class="card chart-card">
                     <div class="card-header">
                         <h3>Revenue Overview</h3>
@@ -106,14 +100,12 @@
                     </div>
                 </div>
 
-                <!-- UPCOMING / UNPAID -->
                 <div class="card list-card">
                     <div class="card-header">
                         <h3>Unpaid Commissions</h3>
                         <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
                     </div>
                     <div class="list-content" id="unpaid-list">
-                        <!-- Data dari JS -->
                         <div class="skeleton-loading"></div>
                         <div class="skeleton-loading"></div>
                     </div>
@@ -121,19 +113,17 @@
                 </div>
             </section>
 
-            <!-- BOTTOM SECTION -->
             <section class="bottom-grid">
-                <!-- RECENT ACTIVITY -->
                 <div class="card activity-card">
                     <div class="card-header">
                         <h3>Recent Activity</h3>
                     </div>
                     <div class="activity-list" id="recent-activity">
-                        <!-- Data dari JS -->
+                        <div class="skeleton-loading"></div>
+                        <div class="skeleton-loading"></div>
                     </div>
                 </div>
 
-                <!-- TEAM MEMBERS -->
                 <div class="card team-card">
                     <div class="card-header">
                         <h3>Team Members</h3>
@@ -166,9 +156,7 @@
         </main>
     </div>
 
-    <!-- Load Scripts -->
-    <script type="module" src="js/config.js"></script>
-    <script type="module" src="js/db.js"></script>
+    <!-- PERBAIKAN: Hanya perlu memanggil app.js, module akan otomatis load dependencies -->
     <script type="module" src="js/app.js"></script>
 </body>
 </html>
