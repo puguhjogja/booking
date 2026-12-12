@@ -1,54 +1,174 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FREEDOM — PMS Multi Hotel</title>
-<meta name="theme-color" content="#3d55d6">
-<link rel="stylesheet" href="css/style.css">
-<style>
-/* tampil walau css/style.css gagal dimuat */
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e4e8f7;color:#1c2340}
-.boot{max-width:420px;margin:18vh auto;padding:28px;text-align:center;background:#fff;border-radius:20px;box-shadow:0 20px 50px -24px rgba(40,60,160,.5)}
-.boot .spin{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:4px solid #dbe3fb;border-top-color:#3b6cf0;animation:bs .8s linear infinite}
-.boot.err .spin{display:none}.boot p{margin:6px 0;color:#55607f;line-height:1.5}.boot b{font-size:17px}
-.boot button{margin-top:10px;border:0;border-radius:10px;padding:9px 16px;background:#3b6cf0;color:#fff;font-weight:600;cursor:pointer}
-@keyframes bs{to{transform:rotate(360deg)}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREEDOM-MULTI | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-<div id="root"><div class="boot" id="boot"><div class="spin"></div><b>Memuat FREEDOM…</b><p>Mohon tunggu sebentar.</p></div></div>
-<noscript><div class="boot err"><b>JavaScript dimatikan</b><p>FREEDOM membutuhkan JavaScript. Aktifkan JavaScript di browser lalu muat ulang halaman.</p></div></noscript>
-<div id="modal-root"></div>
-<div id="toast"></div>
-<script>
-/* Penjaga: jika aplikasi gagal start, tampilkan penyebabnya (bukan halaman kosong) */
-(function () {
-  function show(title, msg) {
-    var r = document.getElementById('root');
-    if (!r || !document.getElementById('boot') || window.__failed) return;   // aplikasi sudah tampil / pesan pertama dipertahankan
-    window.__failed = true;
-    r.innerHTML = '<div class="boot err" id="boot"><b>' + title + '</b><p>' + msg + '</p><button onclick="location.reload()">Muat ulang</button></div>';
-  }
-  window.__bootFail = show;
-  window.__scriptFail = function (src) { show('File tidak dapat dimuat', 'Browser gagal memuat <code>' + String(src).replace(/</g, '&lt;') + '</code>. Pastikan file itu ada di folder yang sama dengan index.html (struktur seperti di zip), atau pakai <b>index-standalone.html</b> yang tidak butuh folder lain.'); };
-  window.addEventListener('error', function (e) {
-    if (e.target && e.target !== window && e.target.tagName) return;            // kegagalan memuat file ditangani onerror
-    var f = e.filename ? ' (' + String(e.filename).split('/').slice(-2).join('/') + ')' : '';
-    var m = String(e.message || e.error || 'Kesalahan tidak dikenal');
-    if (/^script error\.?$/i.test(m)) m = 'Salah satu file (<code>js/config.js</code>, <code>js/db.js</code>, <code>js/app.js</code>) berisi kesalahan atau tidak sesuai versi. Tekan Ctrl+F5, pastikan ketiganya dari zip yang sama, atau pakai <b>index-standalone.html</b>. Detail ada di Console (F12).';
-    else m = m.replace(/</g, '&lt;') + f;
-    show('Aplikasi gagal dimuat', m);
-  });
-  window.addEventListener('unhandledrejection', function (e) { var m = e.reason && e.reason.message || e.reason; show('Aplikasi gagal dimuat', String(m).replace(/</g, '&lt;')); });
-  setTimeout(function () {
-    if (document.getElementById('boot') && typeof DB === 'undefined' || document.getElementById('boot') && typeof start === 'undefined')
-      show('File aplikasi tidak ditemukan', 'Pastikan folder <code>js/</code> dan <code>css/</code> ikut diunggah dengan struktur yang sama seperti di zip (index.html, css/style.css, js/config.js, js/db.js, js/app.js).');
-  }, 4000);
-})();
-</script>
-<script src="js/config.js" onerror="__scriptFail(this.getAttribute('src'))"></script>
-<script src="js/db.js" onerror="__scriptFail(this.getAttribute('src'))"></script>
-<script src="js/app.js" onerror="__scriptFail(this.getAttribute('src'))"></script>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
+                <div class="brand-text">
+                    <h1>FREEDOM</h1>
+                    <span>MULTI</span>
+                </div>
+            </div>
+            <nav class="menu">
+                <a href="#" class="menu-item active"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-building"></i> Hotels</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-users"></i> Teams</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Reports</a>
+                <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="topbar">
+                <div class="user-info">
+                    <img src="https://i.pravatar.cc/150?img=32" alt="Admin" class="avatar">
+                    <div>
+                        <p class="greeting">Welcome,</p>
+                        <h2 class="username">Super Admin</h2>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <button class="icon-btn notification">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge" id="notif-badge">3</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- STATS CARDS -->
+            <section class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <span>Active Hotels</span>
+                        <i class="fa-solid fa-building text-blue"></i>
+                    </div>
+                    <div class="stat-value">
+                        <h3 id="total-hotels">0</h3>
+                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 8%</span>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <span>Total Bookings</span>
+                        <i class="fa-solid fa-calendar-check text-purple"></i>
+                    </div>
+                    <div class="stat-value">
+                        <h3 id="total-bookings">0</h3>
+                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 12%</span>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-header">
+                        <span>Total Revenue</span>
+                        <i class="fa-solid fa-money-bill-wave text-green"></i>
+                    </div>
+                    <div class="stat-value">
+                        <h3 id="total-revenue">Rp 0</h3>
+                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 5%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MIDDLE SECTION -->
+            <section class="middle-grid">
+                <!-- CHART CARD -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Revenue Overview</h3>
+                        <div class="legend">
+                            <span><span class="dot blue"></span> Revenue</span>
+                            <span><span class="dot purple"></span> Target</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- UPCOMING / UNPAID -->
+                <div class="card list-card">
+                    <div class="card-header">
+                        <h3>Unpaid Commissions</h3>
+                        <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
+                    </div>
+                    <div class="list-content" id="unpaid-list">
+                        <!-- Data dari JS -->
+                        <div class="skeleton-loading"></div>
+                        <div class="skeleton-loading"></div>
+                    </div>
+                    <button class="btn-primary">View All</button>
+                </div>
+            </section>
+
+            <!-- BOTTOM SECTION -->
+            <section class="bottom-grid">
+                <!-- RECENT ACTIVITY -->
+                <div class="card activity-card">
+                    <div class="card-header">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div class="activity-list" id="recent-activity">
+                        <!-- Data dari JS -->
+                    </div>
+                </div>
+
+                <!-- TEAM MEMBERS -->
+                <div class="card team-card">
+                    <div class="card-header">
+                        <h3>Team Members</h3>
+                    </div>
+                    <div class="team-list">
+                        <div class="team-item">
+                            <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
+                            <div class="team-info">
+                                <h4>Sarah Chen</h4>
+                                <p><span class="status-dot"></span> Online</p>
+                            </div>
+                        </div>
+                        <div class="team-item">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
+                            <div class="team-info">
+                                <h4>Nather Naines</h4>
+                                <p><span class="status-dot"></span> Online</p>
+                            </div>
+                        </div>
+                        <div class="team-item">
+                            <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
+                            <div class="team-info">
+                                <h4>Astra Hember</h4>
+                                <p><span class="status-dot"></span> Online</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Load Scripts -->
+    <script type="module" src="js/config.js"></script>
+    <script type="module" src="js/db.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
