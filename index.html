@@ -21,13 +21,13 @@
                 </div>
             </div>
             <nav class="menu">
-                <!-- PERBAIKAN: Menambahkan <span> untuk responsive text hide -->
-                <a href="#" class="menu-item active"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-building"></i> <span>Hotels</span></a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-users"></i> <span>Teams</span></a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-file-invoice"></i> <span>Reports</span></a>
-                <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
+                <!-- PERBAIKAN: Menambahkan data-target untuk navigasi -->
+                <a href="#" class="menu-item active" data-target="dashboard"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
+                <a href="#" class="menu-item" data-target="hotels"><i class="fa-solid fa-building"></i> <span>Hotels</span></a>
+                <a href="#" class="menu-item" data-target="analytics"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
+                <a href="#" class="menu-item" data-target="teams"><i class="fa-solid fa-users"></i> <span>Teams</span></a>
+                <a href="#" class="menu-item" data-target="reports"><i class="fa-solid fa-file-invoice"></i> <span>Reports</span></a>
+                <a href="#" class="menu-item" data-target="settings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
             </nav>
         </aside>
 
@@ -53,110 +53,174 @@
                 </div>
             </header>
 
-            <section class="stats-grid">
-                <div class="card stat-card">
-                    <div class="stat-header">
-                        <span>Active Hotels</span>
-                        <i class="fa-solid fa-building text-blue"></i>
+            <!-- ========================================== -->
+            <!-- VIEW 1: DASHBOARD -->
+            <!-- ========================================== -->
+            <section id="view-dashboard" class="view active">
+                <section class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-header">
+                            <span>Active Hotels</span>
+                            <i class="fa-solid fa-building text-blue"></i>
+                        </div>
+                        <div class="stat-value">
+                            <h3 id="total-hotels">0</h3>
+                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 8%</span>
+                        </div>
                     </div>
-                    <div class="stat-value">
-                        <h3 id="total-hotels">0</h3>
-                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 8%</span>
+                    <div class="card stat-card">
+                        <div class="stat-header">
+                            <span>Total Bookings</span>
+                            <i class="fa-solid fa-calendar-check text-purple"></i>
+                        </div>
+                        <div class="stat-value">
+                            <h3 id="total-bookings">0</h3>
+                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 12%</span>
+                        </div>
                     </div>
-                </div>
-                <div class="card stat-card">
-                    <div class="stat-header">
-                        <span>Total Bookings</span>
-                        <i class="fa-solid fa-calendar-check text-purple"></i>
+                    <div class="card stat-card">
+                        <div class="stat-header">
+                            <span>Total Revenue</span>
+                            <i class="fa-solid fa-money-bill-wave text-green"></i>
+                        </div>
+                        <div class="stat-value">
+                            <h3 id="total-revenue">Rp 0</h3>
+                            <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 5%</span>
+                        </div>
                     </div>
-                    <div class="stat-value">
-                        <h3 id="total-bookings">0</h3>
-                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 12%</span>
+                </section>
+
+                <section class="middle-grid">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Revenue Overview</h3>
+                            <div class="legend">
+                                <span><span class="dot blue"></span> Revenue</span>
+                                <span><span class="dot purple"></span> Target</span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
                     </div>
-                </div>
-                <div class="card stat-card">
-                    <div class="stat-header">
-                        <span>Total Revenue</span>
-                        <i class="fa-solid fa-money-bill-wave text-green"></i>
+
+                    <div class="card list-card">
+                        <div class="card-header">
+                            <h3>Unpaid Commissions</h3>
+                            <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
+                        </div>
+                        <div class="list-content" id="unpaid-list">
+                            <div class="skeleton-loading"></div>
+                            <div class="skeleton-loading"></div>
+                        </div>
+                        <button class="btn-primary">View All</button>
                     </div>
-                    <div class="stat-value">
-                        <h3 id="total-revenue">Rp 0</h3>
-                        <span class="trend up"><i class="fa-solid fa-arrow-up"></i> 5%</span>
+                </section>
+
+                <section class="bottom-grid">
+                    <div class="card activity-card">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div class="activity-list" id="recent-activity">
+                            <div class="skeleton-loading"></div>
+                            <div class="skeleton-loading"></div>
+                        </div>
+                    </div>
+
+                    <div class="card team-card">
+                        <div class="card-header">
+                            <h3>Team Members</h3>
+                        </div>
+                        <div class="team-list">
+                            <div class="team-item">
+                                <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
+                                <div class="team-info">
+                                    <h4>Sarah Chen</h4>
+                                    <p><span class="status-dot"></span> Online</p>
+                                </div>
+                            </div>
+                            <div class="team-item">
+                                <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
+                                <div class="team-info">
+                                    <h4>Nather Naines</h4>
+                                    <p><span class="status-dot"></span> Online</p>
+                                </div>
+                            </div>
+                            <div class="team-item">
+                                <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
+                                <div class="team-info">
+                                    <h4>Astra Hember</h4>
+                                    <p><span class="status-dot"></span> Online</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: HOTELS -->
+            <!-- ========================================== -->
+            <section id="view-hotels" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Hotel Branches</h3>
+                        <button class="btn-primary" style="width: auto; padding: 8px 16px;"><i class="fa-solid fa-plus"></i> Add Hotel</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Hotel Name</th>
+                                    <th>Owner Phone</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hotels-table-body">
+                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height: 20px; margin: 10px 0;"></div></td></tr>
+                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height: 20px; margin: 10px 0;"></div></td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
 
-            <section class="middle-grid">
-                <div class="card chart-card">
-                    <div class="card-header">
-                        <h3>Revenue Overview</h3>
-                        <div class="legend">
-                            <span><span class="dot blue"></span> Revenue</span>
-                            <span><span class="dot purple"></span> Target</span>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="revenueChart"></canvas>
-                    </div>
+            <!-- ========================================== -->
+            <!-- VIEW LAINNYA (Placeholder) -->
+            <!-- ========================================== -->
+            <section id="view-analytics" class="view">
+                <div class="card">
+                    <h3>Analytics & Reports</h3>
+                    <p class="text-gray" style="margin-top: 10px;">Fitur grafik performa OTA sedang dalam pengembangan.</p>
                 </div>
-
-                <div class="card list-card">
-                    <div class="card-header">
-                        <h3>Unpaid Commissions</h3>
-                        <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
-                    </div>
-                    <div class="list-content" id="unpaid-list">
-                        <div class="skeleton-loading"></div>
-                        <div class="skeleton-loading"></div>
-                    </div>
-                    <button class="btn-primary">View All</button>
+            </section>
+            
+            <section id="view-teams" class="view">
+                <div class="card">
+                    <h3>Teams Management</h3>
+                    <p class="text-gray" style="margin-top: 10px;">Kelola staf dan akses hotel di sini.</p>
                 </div>
             </section>
 
-            <section class="bottom-grid">
-                <div class="card activity-card">
-                    <div class="card-header">
-                        <h3>Recent Activity</h3>
-                    </div>
-                    <div class="activity-list" id="recent-activity">
-                        <div class="skeleton-loading"></div>
-                        <div class="skeleton-loading"></div>
-                    </div>
-                </div>
-
-                <div class="card team-card">
-                    <div class="card-header">
-                        <h3>Team Members</h3>
-                    </div>
-                    <div class="team-list">
-                        <div class="team-item">
-                            <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
-                            <div class="team-info">
-                                <h4>Sarah Chen</h4>
-                                <p><span class="status-dot"></span> Online</p>
-                            </div>
-                        </div>
-                        <div class="team-item">
-                            <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
-                            <div class="team-info">
-                                <h4>Nather Naines</h4>
-                                <p><span class="status-dot"></span> Online</p>
-                            </div>
-                        </div>
-                        <div class="team-item">
-                            <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
-                            <div class="team-info">
-                                <h4>Astra Hember</h4>
-                                <p><span class="status-dot"></span> Online</p>
-                            </div>
-                        </div>
-                    </div>
+            <section id="view-reports" class="view">
+                <div class="card">
+                    <h3>Financial Reports</h3>
+                    <p class="text-gray" style="margin-top: 10px;">Cetak PDF / CSV Laporan Keuangan.</p>
                 </div>
             </section>
+
+            <section id="view-settings" class="view">
+                <div class="card">
+                    <h3>Application Settings</h3>
+                    <p class="text-gray" style="margin-top: 10px;">Pengaturan Komisi Pusat dan Integrasi API.</p>
+                </div>
+            </section>
+
         </main>
     </div>
 
-    <!-- PERBAIKAN: Hanya perlu memanggil app.js, module akan otomatis load dependencies -->
     <script type="module" src="js/app.js"></script>
 </body>
 </html>
