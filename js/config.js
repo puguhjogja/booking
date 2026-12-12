@@ -1,3 +1,3 @@
-// config.js
-export const SUPABASE_URL = "https://tjnelwuslncfwtzvcmoy.supabase.co";
-export const SUPABASE_ANON_KEY = "sb_publishable_1V1skJxtv8HRNLbeomXLOA_imIjAj-z"; // Ganti dengan Anon Key Anda
+// GANTI DENGAN KREDENSIAL SUPABASE ANDA!
+export const SUPABASE_URL = "https://oqjfsnfqizazaavfyjfo.supabase.co";
+export const SUPABASE_ANON_KEY = "sb_publishable_MIbAApQFlAZj6-7hdelH8g_tfWgjDWD";
