@@ -4,19 +4,16 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Fungsi Ambil Data Dashboard
 export async function fetchDashboardData() {
     try {
-        // 1. Ambil Total Hotel
-        const { count: hotelCount } = await supabase
+        const { count: hotelCount, error: hError } = await supabase
             .from('hotels')
             .select('*', { count: 'exact', head: true });
+        if (hError) throw hError;
 
-        // 2. Ambil Total Booking & Revenue
         const { data: reservations, error: resError } = await supabase
             .from('reservations')
             .select('total_price');
-        
         if (resError) throw resError;
 
         const totalBookings = reservations.length;
@@ -29,7 +26,6 @@ export async function fetchDashboardData() {
     }
 }
 
-// Fungsi Ambil Komisi Belum Dibayar
 export async function fetchUnpaidCommissions() {
     const { data, error } = await supabase
         .from('reservations')
@@ -44,10 +40,9 @@ export async function fetchUnpaidCommissions() {
         console.error(error);
         return [];
     }
-    return data;
+    return data || [];
 }
 
-// Fungsi Ambil Aktivitas Terbaru
 export async function fetchRecentActivity() {
     const { data, error } = await supabase
         .from('reservations')
@@ -62,5 +57,5 @@ export async function fetchRecentActivity() {
         console.error(error);
         return [];
     }
-    return data;
+    return data || [];
 }
