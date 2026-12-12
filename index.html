@@ -415,7 +415,48 @@ export function subscribeToHotels(cb) {
             </div>
         </div>
     </div>
-
+<div id="modal-add-staff" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Staff</h3>
+            <button class="modal-close" data-close="modal-add-staff">&times;</button>
+        </div>
+        <form id="form-add-staff">
+            <div class="form-group">
+                <label>Nama Lengkap <span class="required">*</span></label>
+                <input type="text" name="name" required placeholder="Budi Santoso">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="budi@hotel.com">
+            </div>
+            <div class="form-group">
+                <label>Telepon / WhatsApp</label>
+                <input type="tel" name="phone" placeholder="6281234567890">
+            </div>
+            <div class="form-group">
+                <label>Role <span class="required">*</span></label>
+                <select name="role" required>
+                    <option value="staff">Staff</option>
+                    <option value="frontdesk">Front Desk</option>
+                    <option value="housekeeping">Housekeeping</option>
+                    <option value="manager">Manager</option>
+                    <option value="owner">Owner</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hotel</label>
+                <select name="hotel_id" id="staff-hotel-select">
+                    <option value="">- Pusat (Semua) -</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" data-close="modal-add-staff">Cancel</button>
+                <button type="submit" class="btn-primary" id="btn-submit-staff">Save Staff</button>
+            </div>
+        </form>
+    </div>
+</div>
     <div id="toast-container"></div>
 
     <script type="module" src="js/app.js?v=20241212-1"></script>
