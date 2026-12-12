@@ -8,32 +8,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- ⚡ FALLBACK NAVIGASI (berjalan tanpa module, dijamin klik menu bekerja) -->
-    <script>
-        document.addEventListener('click', function(e) {
-            const item = e.target.closest('.menu-item');
-            if (!item) return;
-            e.preventDefault();
-            const target = item.getAttribute('data-target');
-            if (!target) return;
-            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-            item.classList.add('active');
-            const view = document.getElementById('view-' + target);
-            if (view) view.classList.add('active');
-        });
-    </script>
 </head>
 <body>
     <div class="app-container">
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
-                <div class="brand-text">
-                    <h1>FREEDOM</h1>
-                    <span>MULTI</span>
-                </div>
+                <div class="brand-text"><h1>FREEDOM</h1><span>MULTI</span></div>
             </div>
             <nav class="menu">
                 <a href="#" class="menu-item active" data-target="dashboard"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
@@ -49,10 +30,7 @@
             <header class="topbar">
                 <div class="user-info">
                     <img src="https://i.pravatar.cc/150?img=32" alt="Admin" class="avatar">
-                    <div>
-                        <p class="greeting">Welcome,</p>
-                        <h2 class="username">Super Admin</h2>
-                    </div>
+                    <div><p class="greeting">Welcome,</p><h2 class="username">Super Admin</h2></div>
                 </div>
                 <div class="header-actions">
                     <div class="search-box">
@@ -66,83 +44,61 @@
                 </div>
             </header>
 
+            <!-- ============ DASHBOARD ============ -->
             <section id="view-dashboard" class="view active">
                 <section class="stats-grid">
                     <div class="card stat-card">
                         <div class="stat-header"><span>Active Hotels</span><i class="fa-solid fa-building text-blue"></i></div>
-                        <div class="stat-value"><h3 id="total-hotels">0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
+                        <div class="stat-value"><h3 id="total-hotels">0</h3></div>
                     </div>
                     <div class="card stat-card">
                         <div class="stat-header"><span>Total Bookings</span><i class="fa-solid fa-calendar-check text-purple"></i></div>
-                        <div class="stat-value"><h3 id="total-bookings">0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
+                        <div class="stat-value"><h3 id="total-bookings">0</h3></div>
                     </div>
                     <div class="card stat-card">
                         <div class="stat-header"><span>Total Revenue</span><i class="fa-solid fa-money-bill-wave text-green"></i></div>
-                        <div class="stat-value"><h3 id="total-revenue">Rp 0</h3><span class="trend up"><i class="fa-solid fa-arrow-up"></i></span></div>
+                        <div class="stat-value"><h3 id="total-revenue">Rp 0</h3></div>
                     </div>
                 </section>
 
                 <section class="middle-grid">
                     <div class="card chart-card">
-                        <div class="card-header">
-                            <h3>Revenue Overview (6 Bulan)</h3>
-                            <div class="legend"><span><span class="dot blue"></span> Revenue (Juta Rp)</span></div>
-                        </div>
+                        <div class="card-header"><h3>Revenue Overview (6 Bulan)</h3></div>
                         <div class="chart-container"><canvas id="revenueChart"></canvas></div>
                     </div>
-
                     <div class="card list-card">
-                        <div class="card-header">
-                            <h3>Unpaid Commissions</h3>
-                            <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
-                        </div>
-                        <div class="list-content" id="unpaid-list">
-                            <div class="skeleton-loading"></div>
-                        </div>
+                        <div class="card-header"><h3>Unpaid Commissions</h3></div>
+                        <div class="list-content" id="unpaid-list"><div class="skeleton-loading"></div></div>
                         <button class="btn-primary" id="btn-view-all-unpaid">View All</button>
                     </div>
                 </section>
 
                 <section class="bottom-grid">
-                    <div class="card activity-card">
+                    <div class="card">
                         <div class="card-header"><h3>Recent Activity</h3></div>
-                        <div class="activity-list" id="recent-activity">
-                            <div class="skeleton-loading"></div>
-                        </div>
+                        <div class="activity-list" id="recent-activity"><div class="skeleton-loading"></div></div>
                     </div>
-                    <div class="card team-card">
+                    <div class="card">
                         <div class="card-header"><h3>Team Members</h3></div>
                         <div class="team-list">
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
-                                <div class="team-info"><h4>Sarah Chen</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
-                                <div class="team-info"><h4>Nather Naines</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
-                                <div class="team-info"><h4>Astra Hember</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
+                            <div class="team-item"><img src="https://i.pravatar.cc/150?img=32" alt="Sarah"><div class="team-info"><h4>Sarah Chen</h4><p><span class="status-dot"></span> Online</p></div></div>
+                            <div class="team-item"><img src="https://i.pravatar.cc/150?img=12" alt="Nather"><div class="team-info"><h4>Nather Naines</h4><p><span class="status-dot"></span> Online</p></div></div>
+                            <div class="team-item"><img src="https://i.pravatar.cc/150?img=5" alt="Astra"><div class="team-info"><h4>Astra Hember</h4><p><span class="status-dot"></span> Online</p></div></div>
                         </div>
                     </div>
                 </section>
             </section>
 
+            <!-- ============ HOTELS ============ -->
             <section id="view-hotels" class="view">
                 <div class="card">
                     <div class="card-header">
                         <h3>Hotel Branches</h3>
-                        <button class="btn-primary" id="btn-add-hotel" style="width:auto;padding:10px 18px;">
-                            <i class="fa-solid fa-plus"></i> Add Hotel
-                        </button>
+                        <button class="btn-primary" id="btn-add-hotel" style="width:auto;padding:10px 18px;"><i class="fa-solid fa-plus"></i> Add Hotel</button>
                     </div>
                     <div class="table-responsive">
                         <table class="data-table">
-                            <thead>
-                                <tr><th>Hotel Name</th><th>Owner Phone</th><th>Address</th><th>Status</th></tr>
-                            </thead>
+                            <thead><tr><th>Hotel Name</th><th>Owner Phone</th><th>Address</th><th>Status</th></tr></thead>
                             <tbody id="hotels-table-body">
                                 <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;margin:10px 0;"></div></td></tr>
                             </tbody>
@@ -151,245 +107,114 @@
                 </div>
             </section>
 
-            import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+            <!-- ============ ANALYTICS ============ -->
+            <section id="view-analytics" class="view">
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-header"><span>Occupancy Rate (30h)</span><i class="fa-solid fa-percentage text-blue"></i></div>
+                        <div class="stat-value"><h3 id="kpi-occupancy">0%</h3></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-header"><span>ADR</span><i class="fa-solid fa-money-bill text-purple"></i></div>
+                        <div class="stat-value"><h3 id="kpi-adr">Rp 0</h3></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-header"><span>RevPAR</span><i class="fa-solid fa-chart-line text-green"></i></div>
+                        <div class="stat-value"><h3 id="kpi-revpar">Rp 0</h3></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fa-solid fa-chart-bar"></i> Revenue per Channel OTA</h3></div>
+                    <div class="chart-container" style="height:320px;"><canvas id="channelChart"></canvas></div>
+                </div>
+            </section>
 
-export { SUPABASE_URL, SUPABASE_ANON_KEY };
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            <!-- ============ TEAMS ============ -->
+            <section id="view-teams" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-users"></i> Staff & Team Management</h3>
+                        <button class="btn-primary" id="btn-add-staff" style="width:auto;padding:10px 18px;"><i class="fa-solid fa-plus"></i> Add Staff</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead><tr><th>Name</th><th>Role</th><th>Hotel</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="staff-table-body">
+                                <tr><td colspan="6" class="text-center"><div class="skeleton-loading" style="height:20px;margin:10px 0;"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
-// ===== DASHBOARD =====
-export async function fetchDashboardData() {
-    try {
-        const { count: hotelCount } = await supabase.from('hotels').select('*', { count: 'exact', head: true });
-        const { data: reservations } = await supabase.from('reservations').select('total_price');
-        const totalBookings = reservations?.length || 0;
-        const totalRevenue = (reservations || []).reduce((s, r) => s + Number(r.total_price || 0), 0);
-        return { hotelCount: hotelCount || 0, totalBookings, totalRevenue };
-    } catch (e) { console.error(e); return { hotelCount: 0, totalBookings: 0, totalRevenue: 0 }; }
-}
+            <!-- ============ REPORTS ============ -->
+            <section id="view-reports" class="view">
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-header"><h3><i class="fa-solid fa-filter"></i> Filter Laporan</h3></div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;">
+                        <div class="form-group" style="margin:0;"><label>Tanggal Mulai</label><input type="date" id="report-start"></div>
+                        <div class="form-group" style="margin:0;"><label>Tanggal Akhir</label><input type="date" id="report-end"></div>
+                        <div class="form-group" style="margin:0;"><label>Hotel</label><select id="report-hotel"><option value="">Semua Hotel</option></select></div>
+                        <div class="form-group" style="margin:0;display:flex;align-items:flex-end;"><button class="btn-primary" id="btn-apply-filter" style="width:100%;">Terapkan Filter</button></div>
+                    </div>
+                    <div style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn-secondary" id="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                        <button class="btn-secondary" id="btn-print-pdf"><i class="fa-solid fa-print"></i> Print / PDF</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-file-invoice-dollar"></i> Transaksi Keuangan</h3>
+                        <div id="report-summary" style="font-size:13px;color:#6b7280;"></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead><tr><th>Tanggal</th><th>Hotel</th><th>Guest</th><th>Channel</th><th>Total</th><th>Komisi</th><th>Status</th></tr></thead>
+                            <tbody id="report-table-body">
+                                <tr><td colspan="7" class="text-center"><div class="skeleton-loading" style="height:20px;margin:10px 0;"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
-export async function fetchMonthlyRevenue() {
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const now = new Date();
-    const result = [];
-    try {
-        const { data } = await supabase.from('reservations').select('total_price, check_in');
-        for (let i = 5; i >= 0; i--) {
-            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-            const total = (data || []).filter(r => {
-                if (!r.check_in) return false;
-                const rd = new Date(r.check_in);
-                return rd.getMonth() === d.getMonth() && rd.getFullYear() === d.getFullYear();
-            }).reduce((s, r) => s + Number(r.total_price || 0), 0);
-            result.push({ label: months[d.getMonth()], value: Number((total / 1000000).toFixed(1)) });
-        }
-    } catch (e) { console.error(e); }
-    return result;
-}
-
-export async function fetchUnpaidCommissions(limit = 3) {
-    try {
-        let q = supabase.from('reservations')
-            .select('id, guest_name, commission_amount, created_at, hotels (name)')
-            .eq('payment_status', 'UNPAID').order('created_at', { ascending: false });
-        if (limit) q = q.limit(limit);
-        const { data, error } = await q;
-        if (error) throw error;
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-export async function countUnpaidCommissions() {
-    try {
-        const { count } = await supabase.from('reservations')
-            .select('*', { count: 'exact', head: true }).eq('payment_status', 'UNPAID');
-        return count || 0;
-    } catch (e) { return 0; }
-}
-
-export async function fetchRecentActivity() {
-    try {
-        const { data } = await supabase.from('reservations')
-            .select('id, guest_name, created_at, status, room_types (name)')
-            .order('created_at', { ascending: false }).limit(3);
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-// ===== HOTELS =====
-export async function fetchHotels() {
-    try {
-        const { data } = await supabase.from('hotels').select('*').order('created_at', { ascending: false });
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-export async function getDefaultOrganization() {
-    try {
-        const { data } = await supabase.from('organizations').select('*').limit(1);
-        return (data && data.length > 0) ? data[0] : null;
-    } catch (e) { return null; }
-}
-
-export async function createHotel({ name, owner_phone, address }) {
-    let org = await getDefaultOrganization();
-    if (!org) {
-        const { data: newOrg, error } = await supabase.from('organizations')
-            .insert({ name: 'FREEDOM-MULTI Central', commission_percentage: 10 }).select().single();
-        if (error) throw new Error('Gagal membuat organisasi: ' + error.message);
-        org = newOrg;
-    }
-    if (!org) throw new Error('Organisasi pusat tidak ditemukan.');
-    const { data, error } = await supabase.from('hotels')
-        .insert({ name: name.trim(), owner_phone: owner_phone?.trim() || null, address: address?.trim() || null, organization_id: org.id })
-        .select().single();
-    if (error) throw new Error(error.message);
-    return data;
-}
-
-// ===== ANALYTICS =====
-export async function fetchChannelPerformance() {
-    try {
-        const { data } = await supabase.from('reservations').select('total_price, channel_id, channels(name)');
-        const map = {};
-        (data || []).forEach(r => {
-            const name = r.channels?.name || 'Direct';
-            map[name] = (map[name] || 0) + Number(r.total_price || 0);
-        });
-        return Object.entries(map)
-            .map(([channel, revenue]) => ({ channel, revenue: Number((revenue / 1000000).toFixed(2)) }))
-            .sort((a, b) => b.revenue - a.revenue);
-    } catch (e) { console.error(e); return []; }
-}
-
-export async function calculateKPI() {
-    try {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        const cutoff = thirtyDaysAgo.toISOString().slice(0, 10);
-
-        const { data: reservations } = await supabase.from('reservations')
-            .select('total_price, check_in, check_out, status')
-            .gte('check_in', cutoff).neq('status', 'CANCELLED');
-
-        const { data: rooms } = await supabase.from('room_types').select('total_rooms');
-        const totalRooms = (rooms || []).reduce((s, r) => s + (r.total_rooms || 0), 0);
-        const availableNights = totalRooms * 30;
-
-        const totalRev = (reservations || []).reduce((s, r) => s + Number(r.total_price || 0), 0);
-        const roomNights = (reservations || []).reduce((s, r) => {
-            if (!r.check_in || !r.check_out) return s;
-            const days = Math.max(1, Math.ceil((new Date(r.check_out) - new Date(r.check_in)) / 86400000));
-            return s + days;
-        }, 0);
-
-        const occupancy = availableNights > 0 ? (roomNights / availableNights * 100) : 0;
-        const adr = roomNights > 0 ? (totalRev / roomNights) : 0;
-        const revpar = availableNights > 0 ? (totalRev / availableNights) : 0;
-
-        return { occupancy: occupancy.toFixed(1), adr, revpar, totalRev, roomNights, totalRooms };
-    } catch (e) { console.error(e); return { occupancy: '0.0', adr: 0, revpar: 0, totalRev: 0, roomNights: 0, totalRooms: 0 }; }
-}
-
-// ===== TEAMS / STAFF =====
-export async function fetchStaff() {
-    try {
-        const { data } = await supabase.from('staff').select('*, hotels(name)').order('created_at', { ascending: false });
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-export async function createStaff({ name, email, phone, role, hotel_id }) {
-    const { data, error } = await supabase.from('staff').insert({
-        name: name.trim(),
-        email: email?.trim() || null,
-        phone: phone?.trim() || null,
-        role: role || 'staff',
-        hotel_id: hotel_id || null
-    }).select().single();
-    if (error) throw new Error(error.message);
-    return data;
-}
-
-export async function deleteStaff(id) {
-    const { error } = await supabase.from('staff').delete().eq('id', id);
-    if (error) throw new Error(error.message);
-    return true;
-}
-
-// ===== REPORTS =====
-export async function fetchFinancialReport({ startDate, endDate, hotelId } = {}) {
-    try {
-        let q = supabase.from('reservations')
-            .select('*, hotels(name), channels(name), room_types(name)')
-            .order('created_at', { ascending: false });
-        if (startDate) q = q.gte('check_in', startDate);
-        if (endDate) q = q.lte('check_in', endDate);
-        if (hotelId) q = q.eq('hotel_id', hotelId);
-        const { data, error } = await q;
-        if (error) throw error;
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-// ===== SETTINGS =====
-export async function updateCommission(pct) {
-    const org = await getDefaultOrganization();
-    if (!org) throw new Error('Organisasi pusat tidak ditemukan.');
-    const { error } = await supabase.from('organizations')
-        .update({ commission_percentage: Number(pct) }).eq('id', org.id);
-    if (error) throw new Error(error.message);
-}
-
-export async function fetchChannels() {
-    try {
-        const { data } = await supabase.from('channels').select('*').order('name');
-        return data || [];
-    } catch (e) { console.error(e); return []; }
-}
-
-export async function toggleChannel(id, active) {
-    const { error } = await supabase.from('channels').update({ is_active: active }).eq('id', id);
-    if (error) throw new Error(error.message);
-}
-
-// ===== REALTIME =====
-export function subscribeToReservations(cb) {
-    try {
-        return supabase.channel('res-realtime')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations' }, cb).subscribe();
-    } catch (e) { console.warn(e); }
-}
-
-export function subscribeToHotels(cb) {
-    try {
-        return supabase.channel('hot-realtime')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'hotels' }, cb).subscribe();
-    } catch (e) { console.warn(e); }
-}
+            <!-- ============ SETTINGS ============ -->
+            <section id="view-settings" class="view">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:20px;">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fa-solid fa-percentage"></i> Komisi Pusat</h3></div>
+                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Komisi dipotong dari setiap pendapatan hotel.</p>
+                        <div class="form-group"><label>Persentase Komisi (%)</label><input type="number" id="setting-commission" min="0" max="100" step="0.1" placeholder="10"></div>
+                        <button class="btn-primary" id="btn-save-commission" style="width:auto;padding:10px 24px;"><i class="fa-solid fa-save"></i> Simpan</button>
+                        <p style="font-size:12px;color:#6b7280;margin-top:12px;">Komisi saat ini: <b id="current-commission">-</b></p>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fa-solid fa-plug"></i> Channel OTA</h3></div>
+                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Aktifkan channel untuk menerima sinkronisasi booking.</p>
+                        <div id="channels-list">
+                            <div class="skeleton-loading" style="height:30px;margin:5px 0;"></div>
+                            <div class="skeleton-loading" style="height:30px;margin:5px 0;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:20px;">
+                    <div class="card-header"><h3><i class="fa-brands fa-whatsapp"></i> WhatsApp Gateway</h3></div>
+                    <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Token API untuk kirim bukti pelunasan otomatis.</p>
+                    <div class="form-group"><label>API Token</label><input type="text" id="setting-wa-token" placeholder="Token dari fonnte.com"></div>
+                    <button class="btn-secondary" id="btn-save-wa" style="padding:10px 24px;"><i class="fa-solid fa-save"></i> Simpan Token</button>
+                </div>
+            </section>
         </main>
     </div>
 
-    <!-- MODAL ADD HOTEL -->
+    <!-- ============ MODAL ADD HOTEL ============ -->
     <div id="modal-add-hotel" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add New Hotel</h3>
-                <button class="modal-close" data-close="modal-add-hotel">&times;</button>
-            </div>
+            <div class="modal-header"><h3>Add New Hotel</h3><button class="modal-close" data-close="modal-add-hotel">&times;</button></div>
             <form id="form-add-hotel">
-                <div class="form-group">
-                    <label>Hotel Name <span class="required">*</span></label>
-                    <input type="text" name="name" required placeholder="Contoh: Grand Jaya Hotel">
-                </div>
-                <div class="form-group">
-                    <label>Owner Phone (WhatsApp)</label>
-                    <input type="tel" name="owner_phone" placeholder="6281234567890">
-                </div>
-                <div class="form-group">
-                    <label>Address</label>
-                    <textarea name="address" rows="3" placeholder="Jl. Contoh No. 123, Jakarta"></textarea>
-                </div>
+                <div class="form-group"><label>Hotel Name <span class="required">*</span></label><input type="text" name="name" required placeholder="Grand Jaya Hotel"></div>
+                <div class="form-group"><label>Owner Phone (WhatsApp)</label><input type="tel" name="owner_phone" placeholder="6281234567890"></div>
+                <div class="form-group"><label>Address</label><textarea name="address" rows="3" placeholder="Jl. Contoh No. 123"></textarea></div>
                 <div class="modal-footer">
                     <button type="button" class="btn-secondary" data-close="modal-add-hotel">Cancel</button>
                     <button type="submit" class="btn-primary" id="btn-submit-hotel">Save Hotel</button>
@@ -398,67 +223,48 @@ export function subscribeToHotels(cb) {
         </div>
     </div>
 
-    <!-- MODAL UNPAID -->
+    <!-- ============ MODAL UNPAID ============ -->
     <div id="modal-unpaid" class="modal">
         <div class="modal-content modal-lg">
-            <div class="modal-header">
-                <h3>All Unpaid Commissions</h3>
-                <button class="modal-close" data-close="modal-unpaid">&times;</button>
-            </div>
+            <div class="modal-header"><h3>All Unpaid Commissions</h3><button class="modal-close" data-close="modal-unpaid">&times;</button></div>
             <div class="table-responsive">
                 <table class="data-table">
                     <thead><tr><th>Hotel</th><th>Guest</th><th>Date</th><th>Commission</th></tr></thead>
-                    <tbody id="all-unpaid-body">
-                        <tr><td colspan="4" class="text-center text-gray">Memuat...</td></tr>
-                    </tbody>
+                    <tbody id="all-unpaid-body"><tr><td colspan="4" class="text-center text-gray">Memuat...</td></tr></tbody>
                 </table>
             </div>
         </div>
     </div>
-<div id="modal-add-staff" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>Add New Staff</h3>
-            <button class="modal-close" data-close="modal-add-staff">&times;</button>
+
+    <!-- ============ MODAL ADD STAFF ============ -->
+    <div id="modal-add-staff" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add New Staff</h3><button class="modal-close" data-close="modal-add-staff">&times;</button></div>
+            <form id="form-add-staff">
+                <div class="form-group"><label>Nama Lengkap <span class="required">*</span></label><input type="text" name="name" required placeholder="Budi Santoso"></div>
+                <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="budi@hotel.com"></div>
+                <div class="form-group"><label>Telepon</label><input type="tel" name="phone" placeholder="6281234567890"></div>
+                <div class="form-group">
+                    <label>Role <span class="required">*</span></label>
+                    <select name="role" required>
+                        <option value="staff">Staff</option>
+                        <option value="frontdesk">Front Desk</option>
+                        <option value="housekeeping">Housekeeping</option>
+                        <option value="manager">Manager</option>
+                        <option value="owner">Owner</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Hotel</label><select name="hotel_id" id="staff-hotel-select"><option value="">- Pusat (Semua) -</option></select></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" data-close="modal-add-staff">Cancel</button>
+                    <button type="submit" class="btn-primary" id="btn-submit-staff">Save Staff</button>
+                </div>
+            </form>
         </div>
-        <form id="form-add-staff">
-            <div class="form-group">
-                <label>Nama Lengkap <span class="required">*</span></label>
-                <input type="text" name="name" required placeholder="Budi Santoso">
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email" placeholder="budi@hotel.com">
-            </div>
-            <div class="form-group">
-                <label>Telepon / WhatsApp</label>
-                <input type="tel" name="phone" placeholder="6281234567890">
-            </div>
-            <div class="form-group">
-                <label>Role <span class="required">*</span></label>
-                <select name="role" required>
-                    <option value="staff">Staff</option>
-                    <option value="frontdesk">Front Desk</option>
-                    <option value="housekeeping">Housekeeping</option>
-                    <option value="manager">Manager</option>
-                    <option value="owner">Owner</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Hotel</label>
-                <select name="hotel_id" id="staff-hotel-select">
-                    <option value="">- Pusat (Semua) -</option>
-                </select>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" data-close="modal-add-staff">Cancel</button>
-                <button type="submit" class="btn-primary" id="btn-submit-staff">Save Staff</button>
-            </div>
-        </form>
     </div>
-</div>
+
     <div id="toast-container"></div>
 
-    <script type="module" src="js/app.js?v=20241212-1"></script>
+    <script type="module" src="js/app.js?v=1"></script>
 </body>
 </html>
